@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Animalitos · Verde PRO</title>
+  <title>Radar Animalitos · Verde PRO (Separado)</title>
   <style>
     :root {
       --bg: #07110e;
@@ -25,7 +25,7 @@
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       padding: 16px 12px 68px;
     }
-    .wrap { max-width: 1160px; margin: 0 auto; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -157,7 +157,7 @@
     .msg { margin-top: 10px; font-size: 0.84rem; font-weight: 700; color: var(--accent-bright); min-height: 1.2em; }
     .msg.err { color: var(--danger); }
 
-    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px; }
+    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
     .pick {
       background: var(--panel-2);
       border: 1px solid var(--line);
@@ -168,10 +168,10 @@
       flex-direction: column;
       gap: 3px;
     }
-    .pick.caged { border-left-color: var(--cage); opacity: 0.88; }
+    .pick.caged { border-left-color: var(--cage); opacity: 0.9; }
     .pick strong { font-size: 1.05rem; color: var(--text-strong); }
-    .pick span { font-size: 0.88rem; color: var(--accent-bright); font-weight: 800; }
-    .pick small { font-size: 0.74rem; color: var(--text); }
+    .pick span { font-size: 0.9rem; color: var(--accent-bright); font-weight: 800; }
+    .pick small { font-size: 0.75rem; color: var(--text); }
     .tag-cage {
       display: inline-block;
       margin-top: 3px;
@@ -215,39 +215,39 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="kicker">Lotto Activo · La Granjita · Ruleta Activa</div>
+        <div class="kicker">Loterías Separadas · Sin Cruces Mezclados</div>
         <h1>Radar Animalitos PRO · Verde</h1>
       </div>
       <div class="stats">
         <div class="stat">Registros: <span id="st-total">0</span></div>
+        <div class="stat">Loterías: <span id="st-lottos">0</span></div>
         <div class="stat">En jaula (&gt;5d): <span id="st-caged">0</span></div>
-        <div class="stat">Último: <span id="st-last">—</span></div>
         <div class="stat">Dup. quitados: <span id="st-dups">0</span></div>
       </div>
     </header>
 
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="next" type="button">Siguiente hora (Top 10)</button>
-      <button class="tab-btn" data-tab="triple" type="button">Tripleta & Jaula</button>
+      <button class="tab-btn active" data-tab="next" type="button">Misma lotería (Top 7)</button>
+      <button class="tab-btn" data-tab="bridge" type="button">Granjita → Lotto (Top 3)</button>
       <button class="tab-btn" data-tab="load" type="button">Carga & Manual</button>
       <button class="tab-btn" data-tab="history" type="button">Historial</button>
     </nav>
 
-    <!-- PESTAÑA 1: SIGUIENTE HORA & TOP 10 -->
+    <!-- PESTAÑA 1: MISMA LOTERÍA (TOP 7) -->
     <section class="tab-panel active" id="tab-next">
       <div class="card">
-        <h2>Qué puede salir después (Top 10 por hora) <span class="sub">Secuencia + hora + día + jaula</span></h2>
+        <h2>Top 7 de la misma lotería <span class="sub">No mezcla con otras loterías</span></h2>
         <div class="grid-4">
           <div>
             <label for="n-loteria">Lotería</label>
-            <select id="n-loteria"><option value="">Todas</option></select>
+            <select id="n-loteria"></select>
           </div>
           <div>
-            <label for="n-prev">Resultado anterior (ej. Ratón)</label>
+            <label for="n-prev">Resultado anterior</label>
             <select id="n-prev"></select>
           </div>
           <div>
-            <label for="n-hora">Hora objetivo (ej. 11)</label>
+            <label for="n-hora">Hora objetivo</label>
             <select id="n-hora"></select>
           </div>
           <div>
@@ -256,34 +256,51 @@
           </div>
         </div>
         <div class="toolbar">
-          <button class="primary" id="btn-sync-last" type="button">Tomar último sorteo y +1 hora</button>
+          <button class="primary" id="btn-sync-last" type="button">Usar último de esta lotería (+1h)</button>
           <label class="opts" style="margin:0"><input type="checkbox" id="opt-cage-pen" checked /> Penalizar jaula (&gt;5 días)</label>
         </div>
         <div class="msg" id="next-context"></div>
       </div>
 
       <div class="card">
-        <h2>Top 10 para la hora seleccionada</h2>
-        <div class="picks" id="top10-picks"></div>
+        <h2>Top 7 para esta lotería y hora</h2>
+        <div class="picks" id="top7-picks"></div>
       </div>
     </section>
 
-    <!-- PESTAÑA 2: TRIPLETA & JAULA -->
-    <section class="tab-panel" id="tab-triple">
+    <!-- PESTAÑA 2: GRANJITA -> LOTTO (TOP 3) & TRIPLETA / JAULA -->
+    <section class="tab-panel" id="tab-bridge">
       <div class="card">
-        <h2>Tripleta recomendada <span class="sub">Basada en los últimos 3 sorteos</span></h2>
+        <h2>Qué jala La Granjita hacia Lotto Activo <span class="sub">Top 3 + cada cuánto jala</span></h2>
+        <div class="grid-3">
+          <div>
+            <label for="b-granjita">Resultado en La Granjita</label>
+            <select id="b-granjita"></select>
+          </div>
+          <div>
+            <label for="b-ventana">Ventana de cruce</label>
+            <select id="b-ventana">
+              <option value="same_or_next">Misma hora o siguiente en Lotto</option>
+              <option value="same_day">Cualquier sorteo posterior del mismo día</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button class="primary" id="btn-bridge-last" type="button" style="width:100%;">Usar último de La Granjita</button>
+          </div>
+        </div>
+        <div class="msg" id="bridge-context"></div>
+        <div class="picks" id="bridge-top3"></div>
+      </div>
+
+      <div class="card">
+        <h2>Tripleta por lotería activa <span class="sub">Últimos 3 sorteos sin cruzar</span></h2>
         <div class="msg" id="triple-last3"></div>
         <div class="picks" id="triple-picks"></div>
       </div>
 
       <div class="card">
-        <h2>Animales en jaula (&gt; 5 días sin salir) <span class="sub">Tardan más en volver</span></h2>
+        <h2>Animales en jaula (&gt; 5 días sin salir)</h2>
         <div class="picks" id="cage-picks"></div>
-      </div>
-
-      <div class="card">
-        <h2>Más repetidos en el historial <span class="sub">Top 12</span></h2>
-        <div class="picks" id="hot-picks"></div>
       </div>
     </section>
 
@@ -315,7 +332,11 @@
           <form id="manual-form" class="grid-2">
             <div>
               <label for="m-loteria">Lotería</label>
-              <input type="text" id="m-loteria" value="lotto" required />
+              <select id="m-loteria">
+                <option value="lotto">lotto (Lotto Activo)</option>
+                <option value="granjita">granjita (La Granjita)</option>
+                <option value="ruleta">ruleta (Ruleta Activa)</option>
+              </select>
             </div>
             <div>
               <label for="m-fecha">Fecha</label>
@@ -344,7 +365,7 @@
     <!-- PESTAÑA 4: HISTORIAL -->
     <section class="tab-panel" id="tab-history">
       <div class="card">
-        <h2>Historial filtrable</h2>
+        <h2>Historial separado por lotería</h2>
         <div class="grid-3" style="margin-bottom:10px;">
           <input type="search" id="h-q" placeholder="Buscar número, animal, fecha o lotería..." />
           <select id="h-loteria"><option value="">Todas las loterías</option></select>
@@ -391,6 +412,16 @@
     let limit = STEP;
     let manualTrigger = "";
     let manualTargetHour = "";
+    let manualBridgeTrigger = "";
+
+    function normLotto(raw) {
+      const s = String(raw ?? "").trim().toLowerCase();
+      if (!s) return "lotto";
+      if (s.includes("granj")) return "granjita";
+      if (s.includes("rulet")) return "ruleta";
+      if (s.includes("lotto") || s.includes("activo")) return "lotto";
+      return s;
+    }
 
     function normNum(n, zeroTo00 = true) {
       const s = String(n ?? "").trim();
@@ -420,10 +451,7 @@
     }
 
     function slotKey(r) {
-      const lot = String(r?.loteria ?? "lotto").trim().toLowerCase() || "lotto";
-      const fec = String(r?.fecha ?? "").trim();
-      const hr = normHourKey(r?.hora);
-      return `${lot}|${fec}|${hr}`;
+      return `${normLotto(r?.loteria)}|${String(r?.fecha ?? "").trim()}|${normHourKey(r?.hora)}`;
     }
 
     function completenessScore(r) {
@@ -433,7 +461,8 @@
     function dedupBySlot(rows) {
       const map = new Map();
       let removed = 0;
-      for (const r of rows) {
+      for (const raw of rows) {
+        const r = { ...raw, loteria: normLotto(raw?.loteria) };
         const key = slotKey(r);
         if (!map.has(key)) {
           map.set(key, r);
@@ -512,7 +541,7 @@
         const numero = normNum(r?.numero, z);
         const animal = String(r?.animal ?? "").trim() || (cat && CATALOGO[numero] ? CATALOGO[numero] : "");
         return {
-          loteria: String(r?.loteria ?? "lotto").trim() || "lotto",
+          loteria: normLotto(r?.loteria),
           fecha: String(r?.fecha ?? "").trim(),
           hora: r?.hora ?? "",
           numero,
@@ -531,6 +560,8 @@
     function renderAll() {
       const asc = sortAsc(data);
       const desc = [...asc].reverse();
+      const lottos = Array.from(new Set(asc.map((r) => normLotto(r.loteria)).filter(Boolean))).sort();
+      const hours = Array.from(new Set(asc.map((r) => normHourKey(r.hora)).filter(Boolean))).sort();
       const refDate = $("n-fecha").value || desc[0]?.fecha || new Date().toISOString().slice(0, 10);
       if (!$("n-fecha").value) $("n-fecha").value = refDate;
 
@@ -548,19 +579,20 @@
         .sort((a, b) => b.days - a.days);
 
       $("st-total").textContent = asc.length;
+      $("st-lottos").textContent = lottos.length;
       $("st-caged").textContent = cagedList.length;
-      $("st-last").textContent = desc[0]?.fecha || "—";
       $("st-dups").textContent = lastRemovedDups;
 
-      const lottos = Array.from(new Set(asc.map((r) => r.loteria).filter(Boolean))).sort();
-      const hours = Array.from(new Set(asc.map((r) => normHourKey(r.hora)).filter(Boolean))).sort();
+      const nLot = $("n-loteria");
+      const curNLot = nLot.value;
+      const lotOptions = lottos.length ? lottos : ["lotto", "granjita", "ruleta"];
+      nLot.innerHTML = lotOptions.map((l) => `<option value="${l}">${l}</option>`).join("");
+      nLot.value = lotOptions.includes(curNLot) ? curNLot : lotOptions[0];
 
-      for (const selId of ["n-loteria", "h-loteria"]) {
-        const el = $(selId);
-        const cur = el.value;
-        el.innerHTML = `<option value="">Todas</option>` + lottos.map((l) => `<option value="${l}">${l}</option>`).join("");
-        el.value = lottos.includes(cur) ? cur : "";
-      }
+      const hLot = $("h-loteria");
+      const curHLot = hLot.value;
+      hLot.innerHTML = `<option value="">Todas las loterías</option>` + lotOptions.map((l) => `<option value="${l}">${l}</option>`).join("");
+      hLot.value = lotOptions.includes(curHLot) ? curHLot : "";
 
       const hHr = $("h-hora");
       const curHHr = hHr.value;
@@ -568,13 +600,13 @@
       hHr.value = hours.includes(curHHr) ? curHHr : "";
 
       renderNextTab(asc, hours, refDate, lastSeenDate, hotCounts);
-      renderTripleTab(asc, cagedList, hotCounts);
+      renderBridgeTab(asc, cagedList, refDate);
       renderHistoryTab(desc);
     }
 
     function renderNextTab(asc, hours, refDate, lastSeenDate, hotCounts) {
       const lot = $("n-loteria").value;
-      const pool = lot ? asc.filter((r) => r.loteria === lot) : asc;
+      const pool = asc.filter((r) => normLotto(r.loteria) === lot);
       const labels = Array.from(new Set(pool.map((r) => `${r.numero} · ${r.animal}`))).sort();
 
       const prevSel = $("n-prev");
@@ -583,7 +615,7 @@
       const chosenPrev = manualTrigger || prevSel.value || defaultPrev;
       prevSel.innerHTML = labels.length
         ? labels.map((l) => `<option value="${l}">${l}</option>`).join("")
-        : `<option value="">Sin datos</option>`;
+        : `<option value="">Sin datos en ${lot}</option>`;
       prevSel.value = labels.includes(chosenPrev) ? chosenPrev : defaultPrev;
       manualTrigger = "";
 
@@ -629,14 +661,14 @@
         let score = t * 4 + h * 2.2 + d * 1.4 + hot * 0.15;
         if (isCaged && cagePen) score *= 0.62;
         return { lbl, t, h, d, daysAgo, isCaged, score };
-      }).sort((a, b) => b.score - a.score).slice(0, 10);
+      }).sort((a, b) => b.score - a.score).slice(0, 7);
 
       $("next-context").textContent = targetPrev
-        ? `Si salió "${targetPrev}" → Top 10 para la hora ${targetHour} (día ${targetDay || "—"} · ${transHits} secuencias directas).`
-        : "Carga sorteos para calcular el Top 10.";
+        ? `Lotería "${lot}" (sin mezclar) · Tras "${targetPrev}" → Top 7 para hora ${targetHour} (día ${targetDay || "—"} · ${transHits} secuencias).`
+        : `No hay sorteos cargados para "${lot}".`;
 
       const maxScore = candidates[0]?.score || 1;
-      $("top10-picks").innerHTML = candidates.length
+      $("top7-picks").innerHTML = candidates.length
         ? candidates.map((c, idx) => `
             <div class="pick ${c.isCaged ? "caged" : ""}">
               <strong>#${idx + 1} · ${c.lbl}</strong>
@@ -647,33 +679,106 @@
             </div>
           `).join("")
         : `<div class="pick"><span>Sin candidatos</span></div>`;
-    }
 
-    function renderTripleTab(asc, cagedList, hotCounts) {
-      const last3 = asc.slice(-3);
+      const last3 = pool.slice(-3);
       $("triple-last3").textContent = last3.length
-        ? "Últimos 3 sorteos: " + last3.map((r) => `${r.numero} ${r.animal} (h ${normHourKey(r.hora)})`).join(" → ")
-        : "Sin suficientes sorteos.";
+        ? `Últimos 3 en ${lot}: ` + last3.map((r) => `${r.numero} ${r.animal} (h ${normHourKey(r.hora)})`).join(" → ")
+        : `Sin suficientes sorteos en ${lot}.`;
 
-      const base = last3.length ? last3 : [];
       const combos = [];
-      for (let i = 0; i < base.length; i++) {
-        const cur = `${base[i].numero} · ${base[i].animal}`;
-        const nexts = [];
-        for (let j = 0; j < asc.length - 1; j++) {
-          if (`${asc[j].numero} · ${asc[j].animal}` === cur) {
-            nexts.push(`${asc[j + 1].numero} · ${asc[j + 1].animal}`);
+      for (let i = 0; i < last3.length; i++) {
+        const cur = `${last3[i].numero} · ${last3[i].animal}`;
+        const freq = new Map();
+        for (let j = 0; j < pool.length - 1; j++) {
+          if (`${pool[j].numero} · ${pool[j].animal}` === cur) {
+            const nxt = `${pool[j + 1].numero} · ${pool[j + 1].animal}`;
+            freq.set(nxt, (freq.get(nxt) || 0) + 1);
           }
         }
-        const freq = new Map();
-        nexts.forEach((n) => freq.set(n, (freq.get(n) || 0) + 1));
         const best = Array.from(freq.entries()).sort((a, b) => b[1] - a[1])[0];
-        if (best) combos.push({ title: `Tripleta ${i + 1}`, pair: `${base[i].numero} + ${best[0].split(" · ")[0]}`, note: `Trae a ${best[0]} (${best[1]}x)` });
+        if (best) combos.push({ title: `Tripleta ${i + 1}`, pair: `${last3[i].numero} + ${best[0].split(" · ")[0]}`, note: `En ${lot}: trae a ${best[0]} (${best[1]}x)` });
       }
-
       $("triple-picks").innerHTML = combos.length
         ? combos.map((c) => `<div class="pick"><strong>${c.title}</strong><span>${c.pair}</span><small>${c.note}</small></div>`).join("")
         : `<div class="pick"><span>Sin datos</span></div>`;
+    }
+
+    function renderBridgeTab(asc, cagedList, refDate) {
+      const granjita = asc.filter((r) => normLotto(r.loteria) === "granjita");
+      const lotto = asc.filter((r) => normLotto(r.loteria) === "lotto");
+
+      const gLabels = Array.from(new Set(granjita.map((r) => `${r.numero} · ${r.animal}`))).sort();
+      const gSel = $("b-granjita");
+      const lastG = granjita[granjita.length - 1];
+      const defG = lastG ? `${lastG.numero} · ${lastG.animal}` : "";
+      const chosenG = manualBridgeTrigger || gSel.value || defG;
+      gSel.innerHTML = gLabels.length
+        ? gLabels.map((l) => `<option value="${l}">${l}</option>`).join("")
+        : `<option value="">Sin datos de La Granjita</option>`;
+      gSel.value = gLabels.includes(chosenG) ? chosenG : defG;
+      manualBridgeTrigger = "";
+
+      const targetG = gSel.value;
+      const mode = $("b-ventana").value;
+
+      const lottoByDate = new Map();
+      for (const r of lotto) {
+        if (!lottoByDate.has(r.fecha)) lottoByDate.set(r.fecha, []);
+        lottoByDate.get(r.fecha).push(r);
+      }
+
+      const pullStats = new Map();
+      const hitDates = [];
+
+      for (const g of granjita) {
+        if (`${g.numero} · ${g.animal}` !== targetG) continue;
+        const gHr = hourToNum(g.hora);
+        const dayRows = lottoByDate.get(g.fecha) || [];
+        const matched = dayRows.filter((l) => {
+          const lHr = hourToNum(l.hora);
+          if (gHr === null || lHr === null) return true;
+          return mode === "same_or_next" ? (lHr === gHr || lHr === gHr + 1) : (lHr >= gHr);
+        });
+        if (matched.length) {
+          hitDates.push(g.fecha);
+          for (const m of matched) {
+            const lbl = `${m.numero} · ${m.animal}`;
+            const cur = pullStats.get(lbl) || { count: 0, dates: [] };
+            cur.count++;
+            cur.dates.push(g.fecha);
+            pullStats.set(lbl, cur);
+          }
+        }
+      }
+
+      const avgDays = hitDates.length > 1
+        ? (daysBetween(hitDates[0], hitDates[hitDates.length - 1]) / (hitDates.length - 1)).toFixed(1)
+        : "—";
+
+      $("bridge-context").textContent = targetG
+        ? `Granjita "${targetG}" → ${hitDates.length} cruces con Lotto Activo · Cadencia promedio: ${avgDays} días.`
+        : "Importa sorteos con loteria='granjita' y loteria='lotto' para ver el puente.";
+
+      const top3 = Array.from(pullStats.entries())
+        .map(([lbl, st]) => {
+          const dArr = Array.from(new Set(st.dates)).sort();
+          const cad = dArr.length > 1
+            ? (daysBetween(dArr[0], dArr[dArr.length - 1]) / (dArr.length - 1)).toFixed(1) + "d"
+            : "1 cruce";
+          return { lbl, count: st.count, cad };
+        })
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 3);
+
+      $("bridge-top3").innerHTML = top3.length
+        ? top3.map((x, idx) => `
+            <div class="pick">
+              <strong>Top ${idx + 1} · ${x.lbl}</strong>
+              <span>Jala ${x.count} veces</span>
+              <small>Cada cuánto jala: ${x.cad}</small>
+            </div>
+          `).join("")
+        : `<div class="pick"><span>Sin cruces registrados</span></div>`;
 
       $("cage-picks").innerHTML = cagedList.length
         ? cagedList.slice(0, 12).map((c) => `
@@ -685,11 +790,6 @@
             </div>
           `).join("")
         : `<div class="pick"><span>Ningún animal supera 5 días</span></div>`;
-
-      const hot = Array.from(hotCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 12);
-      $("hot-picks").innerHTML = hot.length
-        ? hot.map(([lbl, n]) => `<div class="pick"><strong>${n}x</strong><span>${lbl}</span></div>`).join("")
-        : `<div class="pick"><span>Sin datos</span></div>`;
     }
 
     function renderHistoryTab(desc) {
@@ -697,14 +797,14 @@
       const lot = $("h-loteria").value;
       const hr = $("h-hora").value;
       const filtered = desc.filter((r) => {
-        if (lot && r.loteria !== lot) return false;
+        if (lot && normLotto(r.loteria) !== lot) return false;
         if (hr && normHourKey(r.hora) !== hr) return false;
         if (q && !`${r.loteria} ${r.fecha} ${r.hora} ${r.numero} ${r.animal}`.toLowerCase().includes(q)) return false;
         return true;
       });
       const slice = filtered.slice(0, limit);
       $("h-feed").innerHTML = slice.map((r) =>
-        `<div class="row-card"><div><div class="name">${r.animal}</div><div class="meta">${r.loteria} · ${r.fecha} · h ${normHourKey(r.hora)}</div></div><div class="num">${r.numero}</div></div>`
+        `<div class="row-card"><div><div class="name">${r.animal}</div><div class="meta">${normLotto(r.loteria)} · ${r.fecha} · h ${normHourKey(r.hora)}</div></div><div class="num">${r.numero}</div></div>`
       ).join("") || `<div class="pick"><span>Sin resultados</span></div>`;
       $("h-info").textContent = `Mostrando ${slice.length} de ${filtered.length} sorteos`;
     }
@@ -718,20 +818,27 @@
       });
     });
 
-    ["n-loteria", "n-prev", "n-hora", "n-fecha", "opt-cage-pen"].forEach((id) => {
+    ["n-loteria", "n-prev", "n-hora", "n-fecha", "opt-cage-pen", "b-granjita", "b-ventana"].forEach((id) => {
       $(id).addEventListener("change", () => renderAll());
     });
 
     $("btn-sync-last").addEventListener("click", () => {
-      const asc = sortAsc(data);
       const lot = $("n-loteria").value;
-      const pool = lot ? asc.filter((r) => r.loteria === lot) : asc;
+      const pool = sortAsc(data).filter((r) => normLotto(r.loteria) === lot);
       const last = pool[pool.length - 1];
       if (!last) return;
       manualTrigger = `${last.numero} · ${last.animal}`;
       const hrNum = hourToNum(last.hora);
       if (hrNum !== null) manualTargetHour = String((hrNum + 1) % 24).padStart(2, "0");
       if (last.fecha) $("n-fecha").value = last.fecha;
+      renderAll();
+    });
+
+    $("btn-bridge-last").addEventListener("click", () => {
+      const pool = sortAsc(data).filter((r) => normLotto(r.loteria) === "granjita");
+      const last = pool[pool.length - 1];
+      if (!last) return;
+      manualBridgeTrigger = `${last.numero} · ${last.animal}`;
       renderAll();
     });
 
@@ -804,7 +911,7 @@
       e.preventDefault();
       const numero = normNum($("m-numero").value, $("opt-zero").checked);
       const row = {
-        loteria: $("m-loteria").value.trim() || "lotto",
+        loteria: normLotto($("m-loteria").value),
         fecha: $("m-fecha").value.trim(),
         hora: $("m-hora").value.trim(),
         numero,
@@ -814,7 +921,7 @@
       mergeRows([row]);
       saveData(false);
       renderAll();
-      setMsg(`Guardado: ${row.fecha} h ${normHourKey(row.hora)} → ${row.numero} ${row.animal}`);
+      setMsg(`Guardado en ${row.loteria}: ${row.fecha} h ${normHourKey(row.hora)} → ${row.numero} ${row.animal}`);
       $("m-numero").value = "";
       $("m-animal").value = "";
     });
