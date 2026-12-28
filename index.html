@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Animalitos · Verde PRO (Separado)</title>
+  <title>Radar Animalitos · Por Lotería</title>
   <style>
     :root {
       --bg: #07110e;
@@ -23,7 +23,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      padding: 16px 12px 68px;
+      padding: 16px 12px 72px;
     }
     .wrap { max-width: 1180px; margin: 0 auto; }
 
@@ -77,9 +77,9 @@
       color: var(--muted);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 11px 10px;
+      padding: 12px 10px;
       font-weight: 800;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -113,9 +113,8 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    @media (max-width: 900px) {
-      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    @media (max-width: 860px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
 
     label { display: block; font-size: 0.78rem; color: var(--text-strong); font-weight: 700; margin-bottom: 4px; }
@@ -129,7 +128,7 @@
       font-size: 0.86rem;
     }
     textarea {
-      min-height: 150px;
+      min-height: 130px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.78rem;
       resize: vertical;
@@ -150,14 +149,10 @@
     button.danger { border-color: var(--danger); color: var(--danger); }
     input[type="file"] { display: none; }
 
-    .opts { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 0.82rem; color: var(--text); }
-    .opts label { display: inline-flex; gap: 6px; align-items: center; margin: 0; cursor: pointer; }
-    .opts input[type="checkbox"] { width: auto; accent-color: var(--accent); }
-
     .msg { margin-top: 10px; font-size: 0.84rem; font-weight: 700; color: var(--accent-bright); min-height: 1.2em; }
     .msg.err { color: var(--danger); }
 
-    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
     .pick {
       background: var(--panel-2);
       border: 1px solid var(--line);
@@ -168,10 +163,10 @@
       flex-direction: column;
       gap: 3px;
     }
-    .pick.caged { border-left-color: var(--cage); opacity: 0.9; }
-    .pick strong { font-size: 1.05rem; color: var(--text-strong); }
-    .pick span { font-size: 0.9rem; color: var(--accent-bright); font-weight: 800; }
-    .pick small { font-size: 0.75rem; color: var(--text); }
+    .pick.caged { border-left-color: var(--cage); opacity: 0.92; }
+    .pick strong { font-size: 1.02rem; color: var(--text-strong); }
+    .pick span { font-size: 0.88rem; color: var(--accent-bright); font-weight: 800; }
+    .pick small { font-size: 0.74rem; color: var(--text); }
     .tag-cage {
       display: inline-block;
       margin-top: 3px;
@@ -189,9 +184,9 @@
 
     .feed {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
       gap: 8px;
-      max-height: 540px;
+      max-height: 360px;
       overflow-y: auto;
     }
     .row-card {
@@ -199,79 +194,44 @@
       border: 1px solid var(--line);
       border-left: 4px solid var(--accent);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
-    .row-card .num { font-size: 1.2rem; font-weight: 900; color: var(--accent-bright); }
-    .row-card .name { font-weight: 800; color: var(--text-strong); font-size: 0.92rem; }
-    .row-card .meta { font-size: 0.74rem; color: var(--text); }
-    .pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; font-size: 0.82rem; color: var(--muted); }
+    .row-card .num { font-size: 1.15rem; font-weight: 900; color: var(--accent-bright); }
+    .row-card .name { font-weight: 800; color: var(--text-strong); font-size: 0.9rem; }
+    .row-card .meta { font-size: 0.73rem; color: var(--text); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div>
-        <div class="kicker">Loterías Separadas · Sin Cruces Mezclados</div>
-        <h1>Radar Animalitos PRO · Verde</h1>
+        <div class="kicker">Una pestaña por lotería · Todo separado</div>
+        <h1>Radar Animalitos PRO</h1>
       </div>
       <div class="stats">
-        <div class="stat">Registros: <span id="st-total">0</span></div>
-        <div class="stat">Loterías: <span id="st-lottos">0</span></div>
-        <div class="stat">En jaula (&gt;5d): <span id="st-caged">0</span></div>
-        <div class="stat">Dup. quitados: <span id="st-dups">0</span></div>
+        <div class="stat">Lotto: <span id="cnt-lotto">0</span></div>
+        <div class="stat">Granjita: <span id="cnt-granjita">0</span></div>
+        <div class="stat">Ruleta: <span id="cnt-ruleta">0</span></div>
+        <div class="stat">Dup. quitados: <span id="cnt-dups">0</span></div>
       </div>
     </header>
 
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="next" type="button">Misma lotería (Top 7)</button>
-      <button class="tab-btn" data-tab="bridge" type="button">Granjita → Lotto (Top 3)</button>
-      <button class="tab-btn" data-tab="load" type="button">Carga & Manual</button>
-      <button class="tab-btn" data-tab="history" type="button">Historial</button>
+      <button class="tab-btn active" data-lotto="lotto" type="button">Lotto Activo</button>
+      <button class="tab-btn" data-lotto="granjita" type="button">La Granjita</button>
+      <button class="tab-btn" data-lotto="ruleta" type="button">Ruleta Activa</button>
+      <button class="tab-btn" data-lotto="bridge" type="button">Cruce & Respaldo</button>
     </nav>
 
-    <!-- PESTAÑA 1: MISMA LOTERÍA (TOP 7) -->
-    <section class="tab-panel active" id="tab-next">
-      <div class="card">
-        <h2>Top 7 de la misma lotería <span class="sub">No mezcla con otras loterías</span></h2>
-        <div class="grid-4">
-          <div>
-            <label for="n-loteria">Lotería</label>
-            <select id="n-loteria"></select>
-          </div>
-          <div>
-            <label for="n-prev">Resultado anterior</label>
-            <select id="n-prev"></select>
-          </div>
-          <div>
-            <label for="n-hora">Hora objetivo</label>
-            <select id="n-hora"></select>
-          </div>
-          <div>
-            <label for="n-fecha">Fecha de referencia</label>
-            <input type="date" id="n-fecha" />
-          </div>
-        </div>
-        <div class="toolbar">
-          <button class="primary" id="btn-sync-last" type="button">Usar último de esta lotería (+1h)</button>
-          <label class="opts" style="margin:0"><input type="checkbox" id="opt-cage-pen" checked /> Penalizar jaula (&gt;5 días)</label>
-        </div>
-        <div class="msg" id="next-context"></div>
-      </div>
+    <main id="lotto-workspace"></main>
 
+    <section class="tab-panel" id="panel-bridge">
       <div class="card">
-        <h2>Top 7 para esta lotería y hora</h2>
-        <div class="picks" id="top7-picks"></div>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 2: GRANJITA -> LOTTO (TOP 3) & TRIPLETA / JAULA -->
-    <section class="tab-panel" id="tab-bridge">
-      <div class="card">
-        <h2>Qué jala La Granjita hacia Lotto Activo <span class="sub">Top 3 + cada cuánto jala</span></h2>
+        <h2>Puente Granjita → Lotto Activo <span class="sub">Top 3 + cada cuánto jala</span></h2>
         <div class="grid-3">
           <div>
             <label for="b-granjita">Resultado en La Granjita</label>
@@ -293,92 +253,14 @@
       </div>
 
       <div class="card">
-        <h2>Tripleta por lotería activa <span class="sub">Últimos 3 sorteos sin cruzar</span></h2>
-        <div class="msg" id="triple-last3"></div>
-        <div class="picks" id="triple-picks"></div>
-      </div>
-
-      <div class="card">
-        <h2>Animales en jaula (&gt; 5 días sin salir)</h2>
-        <div class="picks" id="cage-picks"></div>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 3: CARGA & MANUAL -->
-    <section class="tab-panel" id="tab-load">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Importar JSON completo <span class="sub">1 solo por lotería + fecha + hora</span></h2>
-          <textarea id="json-box" placeholder='[{"loteria":"lotto","fecha":"2026-12-28","hora":10,"numero":"08","animal":"Ratón"}]'></textarea>
-          <div class="opts">
-            <label><input type="checkbox" id="opt-zero" checked /> "0" → "00"</label>
-            <label><input type="checkbox" id="opt-repair" checked /> Cerrar JSON cortado</label>
-            <label><input type="checkbox" id="opt-catalog" checked /> Autocompletar animal</label>
-          </div>
-          <div class="toolbar">
-            <label class="file-lbl" for="json-file">Subir .json</label>
-            <input type="file" id="json-file" accept=".json,application/json" />
-            <button class="primary" id="btn-merge" type="button">Fusionar (sin borrar)</button>
-            <button id="btn-dedup" type="button">Limpiar duplicados</button>
-            <button id="btn-restore" type="button">Restaurar respaldo</button>
-            <button id="btn-export" type="button">Exportar JSON</button>
-            <button class="danger" id="btn-wipe" type="button">Vaciar</button>
-          </div>
-          <div class="msg" id="msg"></div>
+        <h2>Respaldo global & limpieza <span class="sub">Sin borrar tus sorteos</span></h2>
+        <div class="toolbar">
+          <button class="primary" id="btn-dedup-all" type="button">Limpiar duplicados (1 por fecha/hora)</button>
+          <button id="btn-restore-all" type="button">Restaurar respaldo</button>
+          <button id="btn-export-all" type="button">Exportar todo JSON</button>
+          <button class="danger" id="btn-wipe-all" type="button">Vaciar todo</button>
         </div>
-
-        <div class="card">
-          <h2>Registro manual <span class="sub">1 sorteo</span></h2>
-          <form id="manual-form" class="grid-2">
-            <div>
-              <label for="m-loteria">Lotería</label>
-              <select id="m-loteria">
-                <option value="lotto">lotto (Lotto Activo)</option>
-                <option value="granjita">granjita (La Granjita)</option>
-                <option value="ruleta">ruleta (Ruleta Activa)</option>
-              </select>
-            </div>
-            <div>
-              <label for="m-fecha">Fecha</label>
-              <input type="date" id="m-fecha" required />
-            </div>
-            <div>
-              <label for="m-hora">Hora</label>
-              <input type="text" id="m-hora" placeholder="10 o 11" required />
-            </div>
-            <div>
-              <label for="m-numero">Número</label>
-              <input type="text" id="m-numero" placeholder="00 - 36" required />
-            </div>
-            <div style="grid-column: span 2;">
-              <label for="m-animal">Animal</label>
-              <input type="text" id="m-animal" placeholder="Auto al escribir número" required />
-            </div>
-            <div style="grid-column: span 2;">
-              <button class="primary" type="submit" style="width:100%;">Guardar sorteo</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 4: HISTORIAL -->
-    <section class="tab-panel" id="tab-history">
-      <div class="card">
-        <h2>Historial separado por lotería</h2>
-        <div class="grid-3" style="margin-bottom:10px;">
-          <input type="search" id="h-q" placeholder="Buscar número, animal, fecha o lotería..." />
-          <select id="h-loteria"><option value="">Todas las loterías</option></select>
-          <select id="h-hora"><option value="">Todas las horas</option></select>
-        </div>
-        <div class="feed" id="h-feed"></div>
-        <div class="pager">
-          <span id="h-info">0 de 0</span>
-          <div class="toolbar" style="margin-top:0">
-            <button id="btn-more" type="button">Cargar 120 más</button>
-            <button id="btn-all" type="button">Mostrar todos</button>
-          </div>
-        </div>
+        <div class="msg" id="bridge-msg"></div>
       </div>
     </section>
   </div>
@@ -393,8 +275,11 @@
       "v3_data",
       "v2_1_data"
     ];
-    const STEP = 120;
-    const $ = (id) => document.getElementById(id);
+    const LOTTO_TABS = [
+      { id: "lotto", title: "Lotto Activo" },
+      { id: "granjita", title: "La Granjita" },
+      { id: "ruleta", title: "Ruleta Activa" }
+    ];
 
     const CATALOGO = {
       "00": "Ballena", "0": "Ballena", "01": "Carnero", "02": "Toro", "03": "Ciempiés",
@@ -407,26 +292,29 @@
       "34": "Venado", "35": "Jirafa", "36": "Culebra"
     };
 
+    const $ = (id) => document.getElementById(id);
+    let activeTab = "lotto";
     let lastRemovedDups = 0;
     let data = loadInitial();
-    let limit = STEP;
-    let manualTrigger = "";
-    let manualTargetHour = "";
-    let manualBridgeTrigger = "";
+    const overrides = {
+      lotto: { prev: "", hour: "", date: "" },
+      granjita: { prev: "", hour: "", date: "" },
+      ruleta: { prev: "", hour: "", date: "" }
+    };
+    let bridgeOverride = "";
 
     function normLotto(raw) {
       const s = String(raw ?? "").trim().toLowerCase();
       if (!s) return "lotto";
       if (s.includes("granj")) return "granjita";
       if (s.includes("rulet")) return "ruleta";
-      if (s.includes("lotto") || s.includes("activo")) return "lotto";
-      return s;
+      return "lotto";
     }
 
-    function normNum(n, zeroTo00 = true) {
+    function normNum(n) {
       const s = String(n ?? "").trim();
       if (!s) return "";
-      if (zeroTo00 && (s === "0" || s === "00")) return "00";
+      if (s === "0" || s === "00") return "00";
       if (/^\d$/.test(s)) return "0" + s;
       return s;
     }
@@ -454,7 +342,7 @@
       return `${normLotto(r?.loteria)}|${String(r?.fecha ?? "").trim()}|${normHourKey(r?.hora)}`;
     }
 
-    function completenessScore(r) {
+    function scoreRow(r) {
       return (r.numero ? 2 : 0) + (r.animal ? 2 : 0) + (r.fecha ? 1 : 0) + (normHourKey(r.hora) ? 1 : 0);
     }
 
@@ -463,14 +351,14 @@
       let removed = 0;
       for (const raw of rows) {
         const r = { ...raw, loteria: normLotto(raw?.loteria) };
-        const key = slotKey(r);
-        if (!map.has(key)) {
-          map.set(key, r);
+        const k = slotKey(r);
+        if (!map.has(k)) {
+          map.set(k, r);
         } else {
           removed++;
-          const prev = map.get(key);
-          if (completenessScore(r) > completenessScore(prev)) {
-            map.set(key, { ...prev, ...r, animal: r.animal || prev.animal, numero: r.numero || prev.numero });
+          const prev = map.get(k);
+          if (scoreRow(r) > scoreRow(prev)) {
+            map.set(k, { ...prev, ...r, animal: r.animal || prev.animal, numero: r.numero || prev.numero });
           }
         }
       }
@@ -502,17 +390,11 @@
       );
     }
 
-    function daysBetween(dateA, dateB) {
-      const a = new Date(dateA + "T00:00:00");
-      const b = new Date(dateB + "T00:00:00");
+    function daysBetween(aStr, bStr) {
+      const a = new Date(aStr + "T00:00:00");
+      const b = new Date(bStr + "T00:00:00");
       if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return 0;
       return Math.max(0, Math.round((b - a) / 86400000));
-    }
-
-    function setMsg(text, isErr = false) {
-      const el = $("msg");
-      el.textContent = text;
-      el.classList.toggle("err", isErr);
     }
 
     function repairJson(raw) {
@@ -523,25 +405,19 @@
       return s;
     }
 
-    function parseJsonInput(raw) {
+    function parseJson(raw, forcedLotto) {
       const clean = raw.trim();
       if (!clean) throw new Error("Pega un JSON o sube un archivo.");
-      const z = $("opt-zero").checked;
-      const rep = $("opt-repair").checked;
-      const cat = $("opt-catalog").checked;
       let parsed;
       try { parsed = JSON.parse(clean); }
-      catch (e) {
-        if (!rep) throw e;
-        parsed = JSON.parse(repairJson(clean));
-      }
+      catch { parsed = JSON.parse(repairJson(clean)); }
       const list = Array.isArray(parsed) ? parsed : (parsed.registros || parsed.data || parsed.sorteos);
       if (!Array.isArray(list)) throw new Error("El JSON debe ser un arreglo [...]");
       return list.map((r) => {
-        const numero = normNum(r?.numero, z);
-        const animal = String(r?.animal ?? "").trim() || (cat && CATALOGO[numero] ? CATALOGO[numero] : "");
+        const numero = normNum(r?.numero);
+        const animal = String(r?.animal ?? "").trim() || CATALOGO[numero] || "";
         return {
-          loteria: normLotto(r?.loteria),
+          loteria: r?.loteria ? normLotto(r.loteria) : forcedLotto,
           fecha: String(r?.fecha ?? "").trim(),
           hora: r?.hora ?? "",
           numero,
@@ -550,175 +426,317 @@
       }).filter((x) => x.fecha || x.numero || x.animal);
     }
 
-    function mergeRows(incoming) {
-      const before = data.length;
-      const res = dedupBySlot([...data, ...incoming]);
-      data = res.rows;
-      lastRemovedDups = Math.max(0, (before + incoming.length) - data.length);
+    function buildWorkspaces() {
+      const today = new Date().toISOString().slice(0, 10);
+      $("lotto-workspace").innerHTML = LOTTO_TABS.map((t, i) => `
+        <section class="tab-panel ${i === 0 ? "active" : ""}" id="panel-${t.id}">
+          <div class="card">
+            <h2>${t.title} · Top 10 siguiente hora <span class="sub">Solo ${t.title}</span></h2>
+            <div class="grid-3">
+              <div>
+                <label for="prev-${t.id}">Resultado anterior</label>
+                <select id="prev-${t.id}"></select>
+              </div>
+              <div>
+                <label for="hour-${t.id}">Hora objetivo</label>
+                <select id="hour-${t.id}"></select>
+              </div>
+              <div>
+                <label for="date-${t.id}">Fecha de referencia</label>
+                <input type="date" id="date-${t.id}" value="${today}" />
+              </div>
+            </div>
+            <div class="toolbar">
+              <button class="primary" data-sync="${t.id}" type="button">Usar último sorteo (+1h)</button>
+            </div>
+            <div class="msg" id="ctx-${t.id}"></div>
+            <div class="picks" id="top10-${t.id}"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h2>Tripletas · ${t.title} <span class="sub">Últimos 3 sorteos</span></h2>
+              <div class="msg" id="t3ctx-${t.id}"></div>
+              <div class="picks" id="t3-${t.id}"></div>
+            </div>
+            <div class="card">
+              <h2>En jaula (&gt; 5 días) · ${t.title}</h2>
+              <div class="picks" id="cage-${t.id}"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h2>Cargar JSON · ${t.title}</h2>
+              <textarea id="json-${t.id}" placeholder='[{"fecha":"2026-12-28","hora":10,"numero":"08","animal":"Ratón"}]'></textarea>
+              <div class="toolbar">
+                <label class="file-lbl" for="file-${t.id}">Subir .json</label>
+                <input type="file" id="file-${t.id}" accept=".json,application/json" />
+                <button class="primary" data-merge="${t.id}" type="button">Fusionar (sin borrar)</button>
+              </div>
+              <div class="msg" id="msg-${t.id}"></div>
+            </div>
+
+            <div class="card">
+              <h2>Manual · ${t.title}</h2>
+              <form class="grid-2" data-form="${t.id}">
+                <div>
+                  <label for="mf-${t.id}">Fecha</label>
+                  <input type="date" id="mf-${t.id}" value="${today}" required />
+                </div>
+                <div>
+                  <label for="mh-${t.id}">Hora</label>
+                  <input type="text" id="mh-${t.id}" placeholder="10 u 11" required />
+                </div>
+                <div>
+                  <label for="mn-${t.id}">Número</label>
+                  <input type="text" id="mn-${t.id}" placeholder="00 - 36" required />
+                </div>
+                <div>
+                  <label for="ma-${t.id}">Animal</label>
+                  <input type="text" id="ma-${t.id}" placeholder="Auto" required />
+                </div>
+                <div style="grid-column: span 2;">
+                  <button class="primary" type="submit" style="width:100%;">Guardar en ${t.title}</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Historial · ${t.title} <span class="sub" id="hcnt-${t.id}">0</span></h2>
+            <input type="search" id="hq-${t.id}" placeholder="Buscar en ${t.title}..." style="margin-bottom:10px;" />
+            <div class="feed" id="feed-${t.id}"></div>
+          </div>
+        </section>
+      `).join("");
+
+      for (const t of LOTTO_TABS) {
+        $(`prev-${t.id}`).addEventListener("change", (e) => { overrides[t.id].prev = e.target.value; renderAll(); });
+        $(`hour-${t.id}`).addEventListener("change", (e) => { overrides[t.id].hour = e.target.value; renderAll(); });
+        $(`date-${t.id}`).addEventListener("change", (e) => { overrides[t.id].date = e.target.value; renderAll(); });
+        $(`hq-${t.id}`).addEventListener("input", () => renderAll());
+
+        $(`file-${t.id}`).addEventListener("change", async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          $(`json-${t.id}`).value = await f.text();
+          $(`msg-${t.id}`).textContent = `Cargado ${f.name}. Pulsa Fusionar.`;
+        });
+
+        $(`mn-${t.id}`).addEventListener("input", () => {
+          const n = normNum($(`mn-${t.id}`).value);
+          if (CATALOGO[n] && !$(`ma-${t.id}`).value) $(`ma-${t.id}`).value = CATALOGO[n];
+        });
+
+        document.querySelector(`[data-form="${t.id}"]`).addEventListener("submit", (e) => {
+          e.preventDefault();
+          const numero = normNum($(`mn-${t.id}`).value);
+          const row = {
+            loteria: t.id,
+            fecha: $(`mf-${t.id}`).value.trim(),
+            hora: $(`mh-${t.id}`).value.trim(),
+            numero,
+            animal: $(`ma-${t.id}`).value.trim() || CATALOGO[numero] || ""
+          };
+          saveData(true);
+          const before = data.length;
+          const res = dedupBySlot([...data, row]);
+          data = res.rows;
+          lastRemovedDups = Math.max(0, before + 1 - data.length);
+          saveData(false);
+          $(`mn-${t.id}`).value = "";
+          $(`ma-${t.id}`).value = "";
+          $(`msg-${t.id}`).textContent = `Guardado en ${t.title}: ${row.numero} ${row.animal}.`;
+          renderAll();
+        });
+      }
+
+      document.querySelectorAll("[data-sync]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.sync;
+          const pool = sortAsc(data).filter((r) => normLotto(r.loteria) === id);
+          const last = pool[pool.length - 1];
+          if (!last) return;
+          overrides[id].prev = `${last.numero} · ${last.animal}`;
+          const hn = hourToNum(last.hora);
+          if (hn !== null) overrides[id].hour = String((hn + 1) % 24).padStart(2, "0");
+          if (last.fecha) {
+            overrides[id].date = last.fecha;
+            $(`date-${id}`).value = last.fecha;
+          }
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("[data-merge]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.merge;
+          try {
+            const inc = parseJson($(`json-${id}`).value, id);
+            if (!inc.length) throw new Error("JSON vacío.");
+            saveData(true);
+            const before = data.length;
+            const res = dedupBySlot([...data, ...inc]);
+            data = res.rows;
+            lastRemovedDups = Math.max(0, before + inc.length - data.length);
+            saveData(false);
+            $(`msg-${id}`).classList.remove("err");
+            $(`msg-${id}`).textContent = `Fusionados ${inc.length}. Total único: ${data.length} (dup. quitados: ${lastRemovedDups}).`;
+            renderAll();
+          } catch (err) {
+            $(`msg-${id}`).classList.add("err");
+            $(`msg-${id}`).textContent = err.message;
+          }
+        });
+      });
     }
 
     function renderAll() {
-      const asc = sortAsc(data);
-      const desc = [...asc].reverse();
-      const lottos = Array.from(new Set(asc.map((r) => normLotto(r.loteria)).filter(Boolean))).sort();
-      const hours = Array.from(new Set(asc.map((r) => normHourKey(r.hora)).filter(Boolean))).sort();
-      const refDate = $("n-fecha").value || desc[0]?.fecha || new Date().toISOString().slice(0, 10);
-      if (!$("n-fecha").value) $("n-fecha").value = refDate;
+      const ascAll = sortAsc(data);
+      const byLotto = {
+        lotto: ascAll.filter((r) => normLotto(r.loteria) === "lotto"),
+        granjita: ascAll.filter((r) => normLotto(r.loteria) === "granjita"),
+        ruleta: ascAll.filter((r) => normLotto(r.loteria) === "ruleta")
+      };
 
-      const lastSeenDate = new Map();
-      const hotCounts = new Map();
-      for (const r of asc) {
-        const lbl = `${r.numero} · ${r.animal}`;
-        hotCounts.set(lbl, (hotCounts.get(lbl) || 0) + 1);
-        if (r.fecha) lastSeenDate.set(lbl, r.fecha);
-      }
+      $("cnt-lotto").textContent = byLotto.lotto.length;
+      $("cnt-granjita").textContent = byLotto.granjita.length;
+      $("cnt-ruleta").textContent = byLotto.ruleta.length;
+      $("cnt-dups").textContent = lastRemovedDups;
 
-      const cagedList = Array.from(lastSeenDate.entries())
-        .map(([lbl, dt]) => ({ lbl, dt, days: daysBetween(dt, refDate) }))
-        .filter((x) => x.days > 5)
-        .sort((a, b) => b.days - a.days);
+      for (const t of LOTTO_TABS) {
+        const pool = byLotto[t.id];
+        const desc = [...pool].reverse();
+        const refDate = overrides[t.id].date || $(`date-${t.id}`).value || desc[0]?.fecha || new Date().toISOString().slice(0, 10);
+        const labels = Array.from(new Set(pool.map((r) => `${r.numero} · ${r.animal}`))).sort();
+        const hours = Array.from(new Set(pool.map((r) => normHourKey(r.hora)).filter(Boolean))).sort();
 
-      $("st-total").textContent = asc.length;
-      $("st-lottos").textContent = lottos.length;
-      $("st-caged").textContent = cagedList.length;
-      $("st-dups").textContent = lastRemovedDups;
+        const lastRow = pool[pool.length - 1];
+        const defPrev = lastRow ? `${lastRow.numero} · ${lastRow.animal}` : "";
+        const chosenPrev = overrides[t.id].prev || defPrev;
+        $(`prev-${t.id}`).innerHTML = labels.length
+          ? labels.map((l) => `<option value="${l}">${l}</option>`).join("")
+          : `<option value="">Sin datos</option>`;
+        $(`prev-${t.id}`).value = labels.includes(chosenPrev) ? chosenPrev : defPrev;
 
-      const nLot = $("n-loteria");
-      const curNLot = nLot.value;
-      const lotOptions = lottos.length ? lottos : ["lotto", "granjita", "ruleta"];
-      nLot.innerHTML = lotOptions.map((l) => `<option value="${l}">${l}</option>`).join("");
-      nLot.value = lotOptions.includes(curNLot) ? curNLot : lotOptions[0];
+        const hrNum = hourToNum(lastRow?.hora);
+        const defHr = hrNum !== null ? String((hrNum + 1) % 24).padStart(2, "0") : (hours[0] || "11");
+        const hrOpts = Array.from(new Set([...hours, defHr])).sort();
+        const chosenHr = overrides[t.id].hour || defHr;
+        $(`hour-${t.id}`).innerHTML = hrOpts.map((h) => `<option value="${h}">Hora ${h}</option>`).join("");
+        $(`hour-${t.id}`).value = hrOpts.includes(chosenHr) ? chosenHr : defHr;
 
-      const hLot = $("h-loteria");
-      const curHLot = hLot.value;
-      hLot.innerHTML = `<option value="">Todas las loterías</option>` + lotOptions.map((l) => `<option value="${l}">${l}</option>`).join("");
-      hLot.value = lotOptions.includes(curHLot) ? curHLot : "";
+        const targetPrev = $(`prev-${t.id}`).value;
+        const targetHr = $(`hour-${t.id}`).value;
+        const targetDay = refDate.slice(8, 10);
 
-      const hHr = $("h-hora");
-      const curHHr = hHr.value;
-      hHr.innerHTML = `<option value="">Todas las horas</option>` + hours.map((h) => `<option value="${h}">${h}</option>`).join("");
-      hHr.value = hours.includes(curHHr) ? curHHr : "";
+        const lastSeen = new Map();
+        const hot = new Map();
+        const trans = new Map();
+        const hrMap = new Map();
+        const dayMap = new Map();
+        let hits = 0;
 
-      renderNextTab(asc, hours, refDate, lastSeenDate, hotCounts);
-      renderBridgeTab(asc, cagedList, refDate);
-      renderHistoryTab(desc);
-    }
-
-    function renderNextTab(asc, hours, refDate, lastSeenDate, hotCounts) {
-      const lot = $("n-loteria").value;
-      const pool = asc.filter((r) => normLotto(r.loteria) === lot);
-      const labels = Array.from(new Set(pool.map((r) => `${r.numero} · ${r.animal}`))).sort();
-
-      const prevSel = $("n-prev");
-      const lastRow = pool[pool.length - 1];
-      const defaultPrev = lastRow ? `${lastRow.numero} · ${lastRow.animal}` : "";
-      const chosenPrev = manualTrigger || prevSel.value || defaultPrev;
-      prevSel.innerHTML = labels.length
-        ? labels.map((l) => `<option value="${l}">${l}</option>`).join("")
-        : `<option value="">Sin datos en ${lot}</option>`;
-      prevSel.value = labels.includes(chosenPrev) ? chosenPrev : defaultPrev;
-      manualTrigger = "";
-
-      const hrSel = $("n-hora");
-      const lastHrNum = hourToNum(lastRow?.hora);
-      const nextHrDefault = lastHrNum !== null ? String((lastHrNum + 1) % 24).padStart(2, "0") : (hours[0] || "11");
-      const chosenHr = manualTargetHour || hrSel.value || nextHrDefault;
-      const hrOptions = Array.from(new Set([...hours, nextHrDefault])).sort();
-      hrSel.innerHTML = hrOptions.map((h) => `<option value="${h}">Hora ${h}</option>`).join("");
-      hrSel.value = hrOptions.includes(chosenHr) ? chosenHr : nextHrDefault;
-      manualTargetHour = "";
-
-      const targetPrev = prevSel.value;
-      const targetHour = hrSel.value;
-      const targetDay = (refDate || "").slice(8, 10);
-      const cagePen = $("opt-cage-pen").checked;
-
-      const transMap = new Map();
-      const hourMap = new Map();
-      const dayMap = new Map();
-      let transHits = 0;
-
-      for (let i = 0; i < pool.length; i++) {
-        const r = pool[i];
-        const lbl = `${r.numero} · ${r.animal}`;
-        const hrKey = normHourKey(r.hora);
-        if (hrKey === targetHour) hourMap.set(lbl, (hourMap.get(lbl) || 0) + 1);
-        if (targetDay && r.fecha.slice(8, 10) === targetDay) dayMap.set(lbl, (dayMap.get(lbl) || 0) + 1);
-        if (i < pool.length - 1 && lbl === targetPrev) {
-          transHits++;
-          const nxt = `${pool[i + 1].numero} · ${pool[i + 1].animal}`;
-          transMap.set(nxt, (transMap.get(nxt) || 0) + 1);
-        }
-      }
-
-      const candidates = Array.from(new Set([...transMap.keys(), ...hourMap.keys()])).map((lbl) => {
-        const t = transMap.get(lbl) || 0;
-        const h = hourMap.get(lbl) || 0;
-        const d = dayMap.get(lbl) || 0;
-        const hot = hotCounts.get(lbl) || 0;
-        const daysAgo = lastSeenDate.has(lbl) ? daysBetween(lastSeenDate.get(lbl), refDate) : 0;
-        const isCaged = daysAgo > 5;
-        let score = t * 4 + h * 2.2 + d * 1.4 + hot * 0.15;
-        if (isCaged && cagePen) score *= 0.62;
-        return { lbl, t, h, d, daysAgo, isCaged, score };
-      }).sort((a, b) => b.score - a.score).slice(0, 7);
-
-      $("next-context").textContent = targetPrev
-        ? `Lotería "${lot}" (sin mezclar) · Tras "${targetPrev}" → Top 7 para hora ${targetHour} (día ${targetDay || "—"} · ${transHits} secuencias).`
-        : `No hay sorteos cargados para "${lot}".`;
-
-      const maxScore = candidates[0]?.score || 1;
-      $("top7-picks").innerHTML = candidates.length
-        ? candidates.map((c, idx) => `
-            <div class="pick ${c.isCaged ? "caged" : ""}">
-              <strong>#${idx + 1} · ${c.lbl}</strong>
-              <span>Puntaje ${c.score.toFixed(1)}</span>
-              <small>Tras ant: ${c.t} · Hora: ${c.h} · Día: ${c.d}</small>
-              ${c.isCaged ? `<div class="tag-cage">En jaula (${c.daysAgo}d)</div>` : `<small>Sin salir: ${c.daysAgo}d</small>`}
-              <div class="bar"><i style="width:${Math.round((c.score / maxScore) * 100)}%"></i></div>
-            </div>
-          `).join("")
-        : `<div class="pick"><span>Sin candidatos</span></div>`;
-
-      const last3 = pool.slice(-3);
-      $("triple-last3").textContent = last3.length
-        ? `Últimos 3 en ${lot}: ` + last3.map((r) => `${r.numero} ${r.animal} (h ${normHourKey(r.hora)})`).join(" → ")
-        : `Sin suficientes sorteos en ${lot}.`;
-
-      const combos = [];
-      for (let i = 0; i < last3.length; i++) {
-        const cur = `${last3[i].numero} · ${last3[i].animal}`;
-        const freq = new Map();
-        for (let j = 0; j < pool.length - 1; j++) {
-          if (`${pool[j].numero} · ${pool[j].animal}` === cur) {
-            const nxt = `${pool[j + 1].numero} · ${pool[j + 1].animal}`;
-            freq.set(nxt, (freq.get(nxt) || 0) + 1);
+        for (let i = 0; i < pool.length; i++) {
+          const r = pool[i];
+          const lbl = `${r.numero} · ${r.animal}`;
+          hot.set(lbl, (hot.get(lbl) || 0) + 1);
+          if (r.fecha) lastSeen.set(lbl, r.fecha);
+          if (normHourKey(r.hora) === targetHr) hrMap.set(lbl, (hrMap.get(lbl) || 0) + 1);
+          if (targetDay && r.fecha.slice(8, 10) === targetDay) dayMap.set(lbl, (dayMap.get(lbl) || 0) + 1);
+          if (i < pool.length - 1 && lbl === targetPrev) {
+            hits++;
+            const nxt = `${pool[i + 1].numero} · ${pool[i + 1].animal}`;
+            trans.set(nxt, (trans.get(nxt) || 0) + 1);
           }
         }
-        const best = Array.from(freq.entries()).sort((a, b) => b[1] - a[1])[0];
-        if (best) combos.push({ title: `Tripleta ${i + 1}`, pair: `${last3[i].numero} + ${best[0].split(" · ")[0]}`, note: `En ${lot}: trae a ${best[0]} (${best[1]}x)` });
+
+        const caged = Array.from(lastSeen.entries())
+          .map(([lbl, dt]) => ({ lbl, dt, days: daysBetween(dt, refDate) }))
+          .filter((x) => x.days > 5)
+          .sort((a, b) => b.days - a.days);
+
+        const cands = Array.from(new Set([...trans.keys(), ...hrMap.keys()])).map((lbl) => {
+          const tr = trans.get(lbl) || 0;
+          const hm = hrMap.get(lbl) || 0;
+          const dm = dayMap.get(lbl) || 0;
+          const daysAgo = lastSeen.has(lbl) ? daysBetween(lastSeen.get(lbl), refDate) : 0;
+          const isCaged = daysAgo > 5;
+          let score = tr * 4 + hm * 2.2 + dm * 1.4 + (hot.get(lbl) || 0) * 0.15;
+          if (isCaged) score *= 0.62;
+          return { lbl, tr, hm, dm, daysAgo, isCaged, score };
+        }).sort((a, b) => b.score - a.score).slice(0, 10);
+
+        $(`ctx-${t.id}`).textContent = targetPrev
+          ? `Tras "${targetPrev}" → Top 10 para hora ${targetHr} (día ${targetDay || "—"} · ${hits} secuencias).`
+          : `Sin sorteos cargados en ${t.title}.`;
+
+        const maxS = cands[0]?.score || 1;
+        $(`top10-${t.id}`).innerHTML = cands.length
+          ? cands.map((c, idx) => `
+              <div class="pick ${c.isCaged ? "caged" : ""}">
+                <strong>#${idx + 1} · ${c.lbl}</strong>
+                <span>Pts ${c.score.toFixed(1)}</span>
+                <small>Tras: ${c.tr} · Hora: ${c.hm} · Día: ${c.dm}</small>
+                ${c.isCaged ? `<div class="tag-cage">En jaula (${c.daysAgo}d)</div>` : `<small>Ausente: ${c.daysAgo}d</small>`}
+                <div class="bar"><i style="width:${Math.round((c.score / maxS) * 100)}%"></i></div>
+              </div>
+            `).join("")
+          : `<div class="pick"><span>Sin candidatos</span></div>`;
+
+        const last3 = pool.slice(-3);
+        $(`t3ctx-${t.id}`).textContent = last3.length
+          ? "Últimos 3: " + last3.map((r) => `${r.numero} ${r.animal}`).join(" → ")
+          : "Sin suficientes datos.";
+
+        const combos = [];
+        for (let i = 0; i < last3.length; i++) {
+          const cur = `${last3[i].numero} · ${last3[i].animal}`;
+          const f = new Map();
+          for (let j = 0; j < pool.length - 1; j++) {
+            if (`${pool[j].numero} · ${pool[j].animal}` === cur) {
+              const nxt = `${pool[j + 1].numero} · ${pool[j + 1].animal}`;
+              f.set(nxt, (f.get(nxt) || 0) + 1);
+            }
+          }
+          const best = Array.from(f.entries()).sort((a, b) => b[1] - a[1])[0];
+          if (best) combos.push({ title: `Tripleta ${i + 1}`, pair: `${last3[i].numero} + ${best[0].split(" · ")[0]}`, note: `Trae a ${best[0]} (${best[1]}x)` });
+        }
+        $(`t3-${t.id}`).innerHTML = combos.length
+          ? combos.map((c) => `<div class="pick"><strong>${c.title}</strong><span>${c.pair}</span><small>${c.note}</small></div>`).join("")
+          : `<div class="pick"><span>Sin datos</span></div>`;
+
+        $(`cage-${t.id}`).innerHTML = caged.length
+          ? caged.slice(0, 8).map((c) => `<div class="pick caged"><strong>${c.lbl}</strong><span>${c.days}d sin salir</span><small>${c.dt}</small></div>`).join("")
+          : `<div class="pick"><span>Ninguno &gt; 5 días</span></div>`;
+
+        const q = $(`hq-${t.id}`).value.trim().toLowerCase();
+        const filtered = desc.filter((r) => !q || `${r.fecha} ${r.hora} ${r.numero} ${r.animal}`.toLowerCase().includes(q));
+        $(`hcnt-${t.id}`).textContent = `${filtered.length} registros`;
+        $(`feed-${t.id}`).innerHTML = filtered.slice(0, 120).map((r) => `
+          <div class="row-card">
+            <div><div class="name">${r.animal}</div><div class="meta">${r.fecha} · h ${normHourKey(r.hora)}</div></div>
+            <div class="num">${r.numero}</div>
+          </div>
+        `).join("") || `<div class="pick"><span>Sin historial</span></div>`;
       }
-      $("triple-picks").innerHTML = combos.length
-        ? combos.map((c) => `<div class="pick"><strong>${c.title}</strong><span>${c.pair}</span><small>${c.note}</small></div>`).join("")
-        : `<div class="pick"><span>Sin datos</span></div>`;
+
+      renderBridge(byLotto.granjita, byLotto.lotto);
     }
 
-    function renderBridgeTab(asc, cagedList, refDate) {
-      const granjita = asc.filter((r) => normLotto(r.loteria) === "granjita");
-      const lotto = asc.filter((r) => normLotto(r.loteria) === "lotto");
-
+    function renderBridge(granjita, lotto) {
       const gLabels = Array.from(new Set(granjita.map((r) => `${r.numero} · ${r.animal}`))).sort();
-      const gSel = $("b-granjita");
       const lastG = granjita[granjita.length - 1];
       const defG = lastG ? `${lastG.numero} · ${lastG.animal}` : "";
-      const chosenG = manualBridgeTrigger || gSel.value || defG;
-      gSel.innerHTML = gLabels.length
+      const chosenG = bridgeOverride || $("b-granjita").value || defG;
+      $("b-granjita").innerHTML = gLabels.length
         ? gLabels.map((l) => `<option value="${l}">${l}</option>`).join("")
         : `<option value="">Sin datos de La Granjita</option>`;
-      gSel.value = gLabels.includes(chosenG) ? chosenG : defG;
-      manualBridgeTrigger = "";
+      $("b-granjita").value = gLabels.includes(chosenG) ? chosenG : defG;
+      bridgeOverride = "";
 
-      const targetG = gSel.value;
+      const targetG = $("b-granjita").value;
       const mode = $("b-ventana").value;
 
       const lottoByDate = new Map();
@@ -727,210 +745,108 @@
         lottoByDate.get(r.fecha).push(r);
       }
 
-      const pullStats = new Map();
+      const pull = new Map();
       const hitDates = [];
-
       for (const g of granjita) {
         if (`${g.numero} · ${g.animal}` !== targetG) continue;
         const gHr = hourToNum(g.hora);
-        const dayRows = lottoByDate.get(g.fecha) || [];
-        const matched = dayRows.filter((l) => {
+        const matches = (lottoByDate.get(g.fecha) || []).filter((l) => {
           const lHr = hourToNum(l.hora);
           if (gHr === null || lHr === null) return true;
           return mode === "same_or_next" ? (lHr === gHr || lHr === gHr + 1) : (lHr >= gHr);
         });
-        if (matched.length) {
+        if (matches.length) {
           hitDates.push(g.fecha);
-          for (const m of matched) {
+          for (const m of matches) {
             const lbl = `${m.numero} · ${m.animal}`;
-            const cur = pullStats.get(lbl) || { count: 0, dates: [] };
+            const cur = pull.get(lbl) || { count: 0, dates: [] };
             cur.count++;
             cur.dates.push(g.fecha);
-            pullStats.set(lbl, cur);
+            pull.set(lbl, cur);
           }
         }
       }
 
-      const avgDays = hitDates.length > 1
-        ? (daysBetween(hitDates[0], hitDates[hitDates.length - 1]) / (hitDates.length - 1)).toFixed(1)
+      const avg = hitDates.length > 1
+        ? (daysBetween(hitDates[0], hitDates[hitDates.length - 1]) / (hitDates.length - 1)).toFixed(1) + "d"
         : "—";
-
       $("bridge-context").textContent = targetG
-        ? `Granjita "${targetG}" → ${hitDates.length} cruces con Lotto Activo · Cadencia promedio: ${avgDays} días.`
-        : "Importa sorteos con loteria='granjita' y loteria='lotto' para ver el puente.";
+        ? `Granjita "${targetG}" → ${hitDates.length} cruces con Lotto Activo · Cadencia promedio: ${avg}.`
+        : "Carga sorteos en La Granjita y Lotto Activo para calcular el cruce.";
 
-      const top3 = Array.from(pullStats.entries())
-        .map(([lbl, st]) => {
-          const dArr = Array.from(new Set(st.dates)).sort();
-          const cad = dArr.length > 1
-            ? (daysBetween(dArr[0], dArr[dArr.length - 1]) / (dArr.length - 1)).toFixed(1) + "d"
-            : "1 cruce";
-          return { lbl, count: st.count, cad };
-        })
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 3);
+      const top3 = Array.from(pull.entries()).map(([lbl, st]) => {
+        const dArr = Array.from(new Set(st.dates)).sort();
+        const cad = dArr.length > 1
+          ? (daysBetween(dArr[0], dArr[dArr.length - 1]) / (dArr.length - 1)).toFixed(1) + "d"
+          : "1 cruce";
+        return { lbl, count: st.count, cad };
+      }).sort((a, b) => b.count - a.count).slice(0, 3);
 
       $("bridge-top3").innerHTML = top3.length
-        ? top3.map((x, idx) => `
-            <div class="pick">
-              <strong>Top ${idx + 1} · ${x.lbl}</strong>
-              <span>Jala ${x.count} veces</span>
-              <small>Cada cuánto jala: ${x.cad}</small>
-            </div>
-          `).join("")
-        : `<div class="pick"><span>Sin cruces registrados</span></div>`;
-
-      $("cage-picks").innerHTML = cagedList.length
-        ? cagedList.slice(0, 12).map((c) => `
-            <div class="pick caged">
-              <strong>${c.lbl}</strong>
-              <span>${c.days} días sin salir</span>
-              <small>Última vez: ${c.dt}</small>
-              <div class="tag-cage">En jaula</div>
-            </div>
-          `).join("")
-        : `<div class="pick"><span>Ningún animal supera 5 días</span></div>`;
-    }
-
-    function renderHistoryTab(desc) {
-      const q = $("h-q").value.trim().toLowerCase();
-      const lot = $("h-loteria").value;
-      const hr = $("h-hora").value;
-      const filtered = desc.filter((r) => {
-        if (lot && normLotto(r.loteria) !== lot) return false;
-        if (hr && normHourKey(r.hora) !== hr) return false;
-        if (q && !`${r.loteria} ${r.fecha} ${r.hora} ${r.numero} ${r.animal}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-      const slice = filtered.slice(0, limit);
-      $("h-feed").innerHTML = slice.map((r) =>
-        `<div class="row-card"><div><div class="name">${r.animal}</div><div class="meta">${normLotto(r.loteria)} · ${r.fecha} · h ${normHourKey(r.hora)}</div></div><div class="num">${r.numero}</div></div>`
-      ).join("") || `<div class="pick"><span>Sin resultados</span></div>`;
-      $("h-info").textContent = `Mostrando ${slice.length} de ${filtered.length} sorteos`;
+        ? top3.map((x, i) => `<div class="pick"><strong>Top ${i + 1} · ${x.lbl}</strong><span>Jala ${x.count} veces</span><small>Cada cuánto jala: ${x.cad}</small></div>`).join("")
+        : `<div class="pick"><span>Sin cruces</span></div>`;
     }
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        activeTab = btn.dataset.lotto;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        $("tab-" + btn.dataset.tab).classList.add("active");
+        $(`panel-${activeTab}`).classList.add("active");
       });
     });
 
-    ["n-loteria", "n-prev", "n-hora", "n-fecha", "opt-cage-pen", "b-granjita", "b-ventana"].forEach((id) => {
-      $(id).addEventListener("change", () => renderAll());
-    });
-
-    $("btn-sync-last").addEventListener("click", () => {
-      const lot = $("n-loteria").value;
-      const pool = sortAsc(data).filter((r) => normLotto(r.loteria) === lot);
-      const last = pool[pool.length - 1];
-      if (!last) return;
-      manualTrigger = `${last.numero} · ${last.animal}`;
-      const hrNum = hourToNum(last.hora);
-      if (hrNum !== null) manualTargetHour = String((hrNum + 1) % 24).padStart(2, "0");
-      if (last.fecha) $("n-fecha").value = last.fecha;
-      renderAll();
-    });
-
+    $("b-granjita").addEventListener("change", () => renderAll());
+    $("b-ventana").addEventListener("change", () => renderAll());
     $("btn-bridge-last").addEventListener("click", () => {
       const pool = sortAsc(data).filter((r) => normLotto(r.loteria) === "granjita");
       const last = pool[pool.length - 1];
-      if (!last) return;
-      manualBridgeTrigger = `${last.numero} · ${last.animal}`;
+      if (last) bridgeOverride = `${last.numero} · ${last.animal}`;
       renderAll();
     });
 
-    $("json-file").addEventListener("change", async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      $("json-box").value = await f.text();
-      setMsg(`Cargado ${f.name}. Pulsa Fusionar (sin borrar).`);
-    });
-
-    $("btn-merge").addEventListener("click", () => {
-      try {
-        const inc = parseJsonInput($("json-box").value);
-        if (!inc.length) return setMsg("El JSON no trae registros válidos.", true);
-        saveData(true);
-        mergeRows(inc);
-        saveData(false);
-        renderAll();
-        setMsg(`Fusionado sin borrar. Total único: ${data.length} (duplicados quitados: ${lastRemovedDups}).`);
-      } catch (e) { setMsg(e.message, true); }
-    });
-
-    $("btn-dedup").addEventListener("click", () => {
+    $("btn-dedup-all").addEventListener("click", () => {
       saveData(true);
       const res = dedupBySlot(data);
       data = res.rows;
       lastRemovedDups = res.removed;
       saveData(false);
       renderAll();
-      setMsg(`Limpieza lista: se eliminaron ${res.removed} duplicados. Quedan ${data.length}.`);
+      $("bridge-msg").textContent = `Limpieza lista: ${res.removed} duplicados eliminados.`;
     });
 
-    $("btn-restore").addEventListener("click", () => {
+    $("btn-restore-all").addEventListener("click", () => {
       try {
         const bak = JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]");
-        if (!Array.isArray(bak) || !bak.length) return setMsg("No hay respaldo guardado.", true);
+        if (!Array.isArray(bak) || !bak.length) return;
         data = dedupBySlot(bak).rows;
         saveData(false);
         renderAll();
-        setMsg(`Respaldo restaurado: ${data.length} registros.`);
-      } catch { setMsg("Error al restaurar.", true); }
+        $("bridge-msg").textContent = `Respaldo restaurado (${data.length} registros).`;
+      } catch {}
     });
 
-    $("btn-export").addEventListener("click", () => {
+    $("btn-export-all").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `animalitos_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `animalitos_completo_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     });
 
-    $("btn-wipe").addEventListener("click", () => {
-      if (!confirm("¿Vaciar el historial? Se guardará un respaldo antes.")) return;
+    $("btn-wipe-all").addEventListener("click", () => {
+      if (!confirm("¿Vaciar todo? Se guardará respaldo antes.")) return;
       saveData(true);
       data = [];
       lastRemovedDups = 0;
       localStorage.setItem(PRIMARY_KEY, "[]");
       renderAll();
-      setMsg("Historial vaciado.");
+      $("bridge-msg").textContent = "Historial vaciado.";
     });
 
-    $("m-numero").addEventListener("input", () => {
-      const n = normNum($("m-numero").value, $("opt-zero").checked);
-      if (CATALOGO[n] && !$("m-animal").value) $("m-animal").value = CATALOGO[n];
-    });
-
-    $("manual-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const numero = normNum($("m-numero").value, $("opt-zero").checked);
-      const row = {
-        loteria: normLotto($("m-loteria").value),
-        fecha: $("m-fecha").value.trim(),
-        hora: $("m-hora").value.trim(),
-        numero,
-        animal: $("m-animal").value.trim() || CATALOGO[numero] || ""
-      };
-      saveData(true);
-      mergeRows([row]);
-      saveData(false);
-      renderAll();
-      setMsg(`Guardado en ${row.loteria}: ${row.fecha} h ${normHourKey(row.hora)} → ${row.numero} ${row.animal}`);
-      $("m-numero").value = "";
-      $("m-animal").value = "";
-    });
-
-    ["h-q", "h-loteria", "h-hora"].forEach((id) => $(id).addEventListener("input", () => { limit = STEP; renderAll(); }));
-    $("btn-more").addEventListener("click", () => { limit += STEP; renderAll(); });
-    $("btn-all").addEventListener("click", () => { limit = Math.max(data.length, STEP); renderAll(); });
-
-    if (!$("m-fecha").value) $("m-fecha").value = new Date().toISOString().slice(0, 10);
+    buildWorkspaces();
     renderAll();
   </script>
 </body>
