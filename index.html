@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Animalitos · Por Lotería</title>
+  <title>Radar Animalitos · Azul Oscuro PRO</title>
   <style>
     :root {
-      --bg: #07110e;
-      --panel: #0d1d18;
-      --panel-2: #132922;
-      --line: #1f4237;
-      --accent: #10b981;
-      --accent-bright: #34d399;
-      --text: #d1fae5;
-      --text-strong: #ecfdf5;
-      --muted: #6ee7b7;
+      --bg: #04070d;
+      --panel: #09111e;
+      --panel-2: #0e1b2e;
+      --line: #152842;
+      --accent: #0284c7;
+      --accent-bright: #38bdf8;
+      --text: #bae6fd;
+      --text-strong: #f0f9ff;
+      --muted: #7dd3fc;
       --cage: #f59e0b;
       --danger: #f87171;
     }
@@ -84,7 +84,7 @@
     }
     .tab-btn.active {
       background: var(--accent);
-      color: #052e22;
+      color: #f8fafc;
       border-color: var(--accent-bright);
     }
 
@@ -121,7 +121,7 @@
     label { display: block; font-size: 0.78rem; color: var(--text-strong); font-weight: 700; margin-bottom: 4px; }
     input, select, textarea {
       width: 100%;
-      background: #071410;
+      background: #050a14;
       color: var(--text-strong);
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -139,21 +139,21 @@
     button, .file-lbl {
       background: var(--panel-2);
       color: var(--text-strong);
-      border: 1px solid var(--accent);
+      border: 1px solid var(--accent-bright);
       border-radius: 10px;
       padding: 9px 13px;
       font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
     }
-    button.primary { background: var(--accent); color: #052e22; }
+    button.primary { background: var(--accent); color: #f8fafc; }
     button.danger { border-color: var(--danger); color: var(--danger); }
     input[type="file"] { display: none; }
 
     .msg { margin-top: 10px; font-size: 0.84rem; font-weight: 700; color: var(--accent-bright); min-height: 1.2em; }
     .msg.err { color: var(--danger); }
 
-    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
     .pick {
       background: var(--panel-2);
       border: 1px solid var(--line);
@@ -165,7 +165,7 @@
       gap: 4px;
     }
     .pick.caged { border-left-color: var(--cage); opacity: 0.92; }
-    .pick strong { font-size: 1.04rem; color: var(--text-strong); }
+    .pick strong { font-size: 1.02rem; color: var(--text-strong); }
     .pick span { font-size: 0.9rem; color: var(--accent-bright); font-weight: 800; }
     .pick small { font-size: 0.74rem; color: var(--text); }
     .tag-cage {
@@ -180,7 +180,7 @@
       padding: 2px 7px;
       width: fit-content;
     }
-    .bar { height: 5px; background: #091a14; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar { height: 5px; background: #050c18; border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .bar > i { display: block; height: 100%; background: var(--accent-bright); }
 
     .feed {
@@ -193,7 +193,7 @@
     .row-card {
       background: var(--panel-2);
       border: 1px solid var(--line);
-      border-left: 4px solid var(--accent);
+      border-left: 4px solid var(--accent-bright);
       border-radius: 10px;
       padding: 9px 11px;
       display: flex;
@@ -210,7 +210,7 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="kicker">Una pestaña por lotería · Tripleta para jugar</div>
+        <div class="kicker">Sorteos 8:00 AM – 7:00 PM · Azul Oscuro PRO</div>
         <h1>Radar Animalitos PRO</h1>
       </div>
       <div class="stats">
@@ -281,6 +281,7 @@
       { id: "granjita", title: "La Granjita" },
       { id: "ruleta", title: "Ruleta Activa" }
     ];
+    const DRAW_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 
     const CATALOGO = {
       "00": "Ballena", "0": "Ballena", "01": "Carnero", "02": "Toro", "03": "Ciempiés",
@@ -298,9 +299,9 @@
     let lastRemovedDups = 0;
     let data = loadInitial();
     const overrides = {
-      lotto: { prev: "", hour: "", date: "", span: 11 },
-      granjita: { prev: "", hour: "", date: "", span: 11 },
-      ruleta: { prev: "", hour: "", date: "", span: 11 }
+      lotto: { prev: "", hour: "09", date: "", span: 11 },
+      granjita: { prev: "", hour: "09", date: "", span: 11 },
+      ruleta: { prev: "", hour: "09", date: "", span: 11 }
     };
     let bridgeOverride = "";
 
@@ -333,10 +334,18 @@
       return hr;
     }
 
+    function formatDrawHour(h) {
+      const n = hourToNum(h);
+      if (n === null || !DRAW_HOURS.includes(n)) return null;
+      const suffix = n >= 12 ? "PM" : "AM";
+      const hr12 = n % 12 === 0 ? 12 : n % 12;
+      return `${String(hr12).padStart(2, "0")}:00 ${suffix}`;
+    }
+
     function normHourKey(h) {
       const n = hourToNum(h);
-      if (n !== null) return String(n).padStart(2, "0");
-      return String(h ?? "").trim().toLowerCase();
+      if (n === null || !DRAW_HOURS.includes(n)) return "";
+      return String(n).padStart(2, "0");
     }
 
     function slotKey(r) {
@@ -429,10 +438,15 @@
 
     function buildWorkspaces() {
       const today = new Date().toISOString().slice(0, 10);
+      const hourOptsHtml = DRAW_HOURS.map((h) => {
+        const key = String(h).padStart(2, "0");
+        return `<option value="${key}">${formatDrawHour(h)}</option>`;
+      }).join("");
+
       $("lotto-workspace").innerHTML = LOTTO_TABS.map((t, i) => `
         <section class="tab-panel ${i === 0 ? "active" : ""}" id="panel-${t.id}">
           <div class="card">
-            <h2>${t.title} · Top 10 siguiente hora <span class="sub">Solo ${t.title}</span></h2>
+            <h2>${t.title} · Top 10 siguiente hora <span class="sub">8:00 AM – 7:00 PM</span></h2>
             <div class="grid-4">
               <div>
                 <label for="prev-${t.id}">Resultado anterior</label>
@@ -440,7 +454,7 @@
               </div>
               <div>
                 <label for="hour-${t.id}">Hora objetivo</label>
-                <select id="hour-${t.id}"></select>
+                <select id="hour-${t.id}">${hourOptsHtml}</select>
               </div>
               <div>
                 <label for="date-${t.id}">Fecha de referencia</label>
@@ -448,7 +462,7 @@
               </div>
               <div>
                 <label for="span-${t.id}">Sorteos siguientes a cubrir</label>
-                <input type="number" id="span-${t.id}" min="1" max="15" value="11" />
+                <input type="number" id="span-${t.id}" min="1" max="12" value="11" />
               </div>
             </div>
             <div class="toolbar">
@@ -473,7 +487,7 @@
           <div class="grid-2">
             <div class="card">
               <h2>Cargar JSON · ${t.title}</h2>
-              <textarea id="json-${t.id}" placeholder='[{"fecha":"2026-12-28","hora":10,"numero":"08","animal":"Ratón"}]'></textarea>
+              <textarea id="json-${t.id}" placeholder='[{"fecha":"2026-12-28","hora":"10:00 AM","numero":"08","animal":"Ratón"}]'></textarea>
               <div class="toolbar">
                 <label class="file-lbl" for="file-${t.id}">Subir .json</label>
                 <input type="file" id="file-${t.id}" accept=".json,application/json" />
@@ -490,8 +504,8 @@
                   <input type="date" id="mf-${t.id}" value="${today}" required />
                 </div>
                 <div>
-                  <label for="mh-${t.id}">Hora</label>
-                  <input type="text" id="mh-${t.id}" placeholder="10 u 11" required />
+                  <label for="mh-${t.id}">Hora (8:00 AM – 7:00 PM)</label>
+                  <select id="mh-${t.id}">${hourOptsHtml}</select>
                 </div>
                 <div>
                   <label for="mn-${t.id}">Número</label>
@@ -521,7 +535,7 @@
         $(`hour-${t.id}`).addEventListener("change", (e) => { overrides[t.id].hour = e.target.value; renderAll(); });
         $(`date-${t.id}`).addEventListener("change", (e) => { overrides[t.id].date = e.target.value; renderAll(); });
         $(`span-${t.id}`).addEventListener("change", (e) => {
-          overrides[t.id].span = Math.max(1, Math.min(15, Number(e.target.value) || 11));
+          overrides[t.id].span = Math.max(1, Math.min(12, Number(e.target.value) || 11));
           renderAll();
         });
         $(`hq-${t.id}`).addEventListener("input", () => renderAll());
@@ -541,10 +555,11 @@
         document.querySelector(`[data-form="${t.id}"]`).addEventListener("submit", (e) => {
           e.preventDefault();
           const numero = normNum($(`mn-${t.id}`).value);
+          const hrKey = $(`mh-${t.id}`).value;
           const row = {
             loteria: t.id,
             fecha: $(`mf-${t.id}`).value.trim(),
-            hora: $(`mh-${t.id}`).value.trim(),
+            hora: formatDrawHour(hrKey) || "08:00 AM",
             numero,
             animal: $(`ma-${t.id}`).value.trim() || CATALOGO[numero] || ""
           };
@@ -556,7 +571,7 @@
           saveData(false);
           $(`mn-${t.id}`).value = "";
           $(`ma-${t.id}`).value = "";
-          $(`msg-${t.id}`).textContent = `Guardado en ${t.title}: ${row.numero} ${row.animal}.`;
+          $(`msg-${t.id}`).textContent = `Guardado en ${t.title}: ${row.numero} ${row.animal} (${row.hora}).`;
           renderAll();
         });
       }
@@ -569,7 +584,11 @@
           if (!last) return;
           overrides[id].prev = `${last.numero} · ${last.animal}`;
           const hn = hourToNum(last.hora);
-          if (hn !== null) overrides[id].hour = String((hn + 1) % 24).padStart(2, "0");
+          if (hn !== null) {
+            const idx = DRAW_HOURS.indexOf(hn);
+            const nextHr = DRAW_HOURS[(idx >= 0 ? idx + 1 : 0) % DRAW_HOURS.length];
+            overrides[id].hour = String(nextHr).padStart(2, "0");
+          }
           if (last.fecha) {
             overrides[id].date = last.fecha;
             $(`date-${id}`).value = last.fecha;
@@ -620,7 +639,6 @@
         const refDate = overrides[t.id].date || $(`date-${t.id}`).value || desc[0]?.fecha || new Date().toISOString().slice(0, 10);
         const span = overrides[t.id].span || Number($(`span-${t.id}`).value) || 11;
         const labels = Array.from(new Set(pool.map((r) => `${r.numero} · ${r.animal}`))).sort();
-        const hours = Array.from(new Set(pool.map((r) => normHourKey(r.hora)).filter(Boolean))).sort();
 
         const lastRow = pool[pool.length - 1];
         const defPrev = lastRow ? `${lastRow.numero} · ${lastRow.animal}` : "";
@@ -630,16 +648,17 @@
           : `<option value="">Sin datos</option>`;
         $(`prev-${t.id}`).value = labels.includes(chosenPrev) ? chosenPrev : defPrev;
 
-        const hrNum = hourToNum(lastRow?.hora);
-        const defHr = hrNum !== null ? String((hrNum + 1) % 24).padStart(2, "0") : (hours[0] || "11");
-        const hrOpts = Array.from(new Set([...hours, defHr])).sort();
-        const chosenHr = overrides[t.id].hour || defHr;
-        $(`hour-${t.id}`).innerHTML = hrOpts.map((h) => `<option value="${h}">Hora ${h}</option>`).join("");
-        $(`hour-${t.id}`).value = hrOpts.includes(chosenHr) ? chosenHr : defHr;
+        const hn = hourToNum(lastRow?.hora);
+        const defHr = hn !== null && DRAW_HOURS.includes(hn)
+          ? String(DRAW_HOURS[(DRAW_HOURS.indexOf(hn) + 1) % DRAW_HOURS.length]).padStart(2, "0")
+          : "09";
+        const chosenHr = DRAW_HOURS.includes(Number(overrides[t.id].hour)) ? overrides[t.id].hour : defHr;
+        $(`hour-${t.id}`).value = chosenHr;
 
         const targetPrev = $(`prev-${t.id}`).value;
         const targetHr = $(`hour-${t.id}`).value;
-        const targetHrNum = hourToNum(targetHr);
+        const targetHrLabel = formatDrawHour(targetHr) || targetHr;
+        const targetIdx = DRAW_HOURS.indexOf(Number(targetHr));
         const targetDay = refDate.slice(8, 10);
 
         const lastSeen = new Map();
@@ -654,12 +673,12 @@
           const r = pool[i];
           const lbl = `${r.numero} · ${r.animal}`;
           const rHrKey = normHourKey(r.hora);
-          const rHrNum = hourToNum(r.hora);
+          const rIdx = DRAW_HOURS.indexOf(Number(rHrKey));
           hot.set(lbl, (hot.get(lbl) || 0) + 1);
           if (r.fecha) lastSeen.set(lbl, r.fecha);
           if (rHrKey === targetHr) hrMap.set(lbl, (hrMap.get(lbl) || 0) + 1);
-          if (targetHrNum !== null && rHrNum !== null) {
-            const diff = (rHrNum - targetHrNum + 24) % 24;
+          if (targetIdx >= 0 && rIdx >= 0) {
+            const diff = (rIdx - targetIdx + DRAW_HOURS.length) % DRAW_HOURS.length;
             if (diff >= 0 && diff < span) winMap.set(lbl, (winMap.get(lbl) || 0) + 1);
           }
           if (targetDay && r.fecha.slice(8, 10) === targetDay) dayMap.set(lbl, (dayMap.get(lbl) || 0) + 1);
@@ -702,7 +721,7 @@
 
         const cands = scored.slice(0, 10);
         $(`ctx-${t.id}`).textContent = targetPrev
-          ? `Tras "${targetPrev}" → Top 10 para hora ${targetHr} (día ${targetDay || "—"} · ${hits} secuencias).`
+          ? `Tras "${targetPrev}" → Top 10 para ${targetHrLabel} (día ${targetDay || "—"} · ${hits} secuencias).`
           : `Sin sorteos cargados en ${t.title}.`;
 
         const maxS = cands[0]?.score || 1;
@@ -736,7 +755,7 @@
                 <div class="pick ${anyCaged ? "caged" : ""}">
                   <strong>Tripleta ${idx + 1} · ${nums}</strong>
                   <span>${names}</span>
-                  <small>Prom. ${avgPts} pts · ventana ${span}h</small>
+                  <small>Prom. ${avgPts} pts · ventana ${span} sorteos</small>
                   ${anyCaged ? `<div class="tag-cage">Incluye animal en jaula</div>` : `<small>Sin jaula (&gt;5d)</small>`}
                 </div>
               `;
@@ -752,7 +771,7 @@
         $(`hcnt-${t.id}`).textContent = `${filtered.length} registros`;
         $(`feed-${t.id}`).innerHTML = filtered.slice(0, 120).map((r) => `
           <div class="row-card">
-            <div><div class="name">${r.animal}</div><div class="meta">${r.fecha} · h ${normHourKey(r.hora)}</div></div>
+            <div><div class="name">${r.animal}</div><div class="meta">${r.fecha} · ${formatDrawHour(r.hora) || "8:00 AM–7:00 PM"}</div></div>
             <div class="num">${r.numero}</div>
           </div>
         `).join("") || `<div class="pick"><span>Sin historial</span></div>`;
