@@ -307,9 +307,9 @@
     let lastRemovedDups = 0;
     let data = loadInitial();
     const overrides = {
-      lotto: { prev: "", hour: "09", date: "", span: 11 },
-      granjita: { prev: "", hour: "09", date: "", span: 11 },
-      ruleta: { prev: "", hour: "09", date: "", span: 11 }
+      lotto: { prev: "", hour: "", date: "", span: 11, lockedHour: false },
+      granjita: { prev: "", hour: "", date: "", span: 11, lockedHour: false },
+      ruleta: { prev: "", hour: "", date: "", span: 11, lockedHour: false }
     };
     const manualAnimalTouched = { lotto: false, granjita: false, ruleta: false };
     let bridgeOverride = "";
@@ -492,7 +492,7 @@
               </div>
             </div>
             <div class="toolbar">
-              <button class="primary" data-sync="${t.id}" type="button">Usar último sorteo (+1h)</button>
+              <button class="primary" data-sync="${t.id}" type="button">Sincronizar con último sorteo</button>
             </div>
             <div class="msg" id="ctx-${t.id}"></div>
             <div class="picks" id="top10-${t.id}"></div>
@@ -558,7 +558,11 @@
 
       for (const t of LOTTO_TABS) {
         $(`prev-${t.id}`).addEventListener("change", (e) => { overrides[t.id].prev = e.target.value; renderAll(); });
-        $(`hour-${t.id}`).addEventListener("change", (e) => { overrides[t.id].hour = e.target.value; renderAll(); });
+        $(`hour-${t.id}`).addEventListener("change", (e) => {
+          overrides[t.id].hour = e.target.value;
+          overrides[t.id].lockedHour = true;
+          renderAll();
+        });
         $(`date-${t.id}`).addEventListener("change", (e) => { overrides[t.id].date = e.target.value; renderAll(); });
         $(`span-${t.id}`).addEventListener("change", (e) => {
           overrides[t.id].span = Math.max(1, Math.min(12, Number(e.target.value) || 11));
@@ -612,9 +616,9 @@
           manualAnimalTouched[t.id] = false;
           const nextKey = nextDrawHourKey(hrKey);
           $(`mh-${t.id}`).value = nextKey;
-          overrides[t.id].hour = nextKey;
+          // No pisar overrides[t.id].hour para que el pronóstico no salte mientras cargas manual
           $(`msg-${t.id}`).classList.remove("err");
-          $(`msg-${t.id}`).textContent = `Guardado en ${t.title}: ${row.numero} ${row.animal} (${row.hora}). Siguiente: ${formatDrawHour(nextKey)}.`;
+          $(`msg-${t.id}`).textContent = `Guardado en ${t.title}: ${row.numero} ${row.animal} (${row.hora}). Manual siguiente: ${formatDrawHour(nextKey)}.`;
           renderAll();
         });
 
@@ -641,10 +645,11 @@
           const last = pool[pool.length - 1];
           if (!last) return;
           overrides[id].prev = canonLbl(last);
+          overrides[id].lockedHour = false;
           const hn = hourToNum(last.hora);
-          if (hn !== null) {
-            overrides[id].hour = nextDrawHourKey(String(hn));
-          }
+          const nextKey = hn !== null ? nextDrawHourKey(String(hn)) : "09";
+          overrides[id].hour = nextKey;
+          $(`mh-${id}`).value = nextKey;
           if (last.fecha) {
             overrides[id].date = last.fecha;
             $(`date-${id}`).value = last.fecha;
@@ -665,6 +670,7 @@
             data = res.rows;
             lastRemovedDups = Math.max(0, before + inc.length - data.length);
             saveData(false);
+            overrides[id].lockedHour = false;
             $(`msg-${id}`).classList.remove("err");
             $(`msg-${id}`).textContent = `Fusionados ${inc.length}. Total único: ${data.length} (dup. quitados: ${lastRemovedDups}).`;
             renderAll();
@@ -692,11 +698,14 @@
       for (const t of LOTTO_TABS) {
         const pool = byLotto[t.id];
         const desc = [...pool].reverse();
-        const refDate = overrides[t.id].date || $(`date-${t.id}`).value || desc[0]?.fecha || new Date().toISOString().slice(0, 10);
+        const lastRow = pool[pool.length - 1];
+        const refDate = lastRow?.fecha || overrides[t.id].date || $(`date-${t.id}`).value || new Date().toISOString().slice(0, 10);
+        if (lastRow?.fecha && !overrides[t.id].date) {
+          $(`date-${t.id}`).value = lastRow.fecha;
+        }
         const span = overrides[t.id].span || Number($(`span-${t.id}`).value) || 11;
         const labels = Array.from(new Set(pool.map((r) => canonLbl(r)))).sort();
 
-        const lastRow = pool[pool.length - 1];
         const defPrev = lastRow ? canonLbl(lastRow) : "";
         const chosenPrev = overrides[t.id].prev || defPrev;
         $(`prev-${t.id}`).innerHTML = labels.length
@@ -705,10 +714,13 @@
         $(`prev-${t.id}`).value = labels.includes(chosenPrev) ? chosenPrev : defPrev;
 
         const hn = hourToNum(lastRow?.hora);
-        const defHr = hn !== null && DRAW_HOURS.includes(hn)
+        const autoNextHr = hn !== null && DRAW_HOURS.includes(hn)
           ? nextDrawHourKey(String(hn))
           : "09";
-        const chosenHr = DRAW_HOURS.includes(Number(overrides[t.id].hour)) ? overrides[t.id].hour : defHr;
+        const chosenHr = (overrides[t.id].lockedHour && DRAW_HOURS.includes(Number(overrides[t.id].hour)))
+          ? overrides[t.id].hour
+          : autoNextHr;
+        overrides[t.id].hour = chosenHr;
         $(`hour-${t.id}`).value = chosenHr;
 
         const targetPrev = $(`prev-${t.id}`).value;
@@ -776,8 +788,9 @@
         }).sort((a, b) => b.score - a.score);
 
         const cands = scored.slice(0, 10);
+        const modeTxt = overrides[t.id].lockedHour ? "manual" : "auto (+1h)";
         $(`ctx-${t.id}`).textContent = targetPrev
-          ? `Tras "${targetPrev}" → Top 10 para ${targetHrLabel} (día ${targetDay || "—"} · ${hits} secuencias).`
+          ? `Tras "${targetPrev}" → Top 10 para ${targetHrLabel} (${modeTxt} · día ${targetDay || "—"} · ${hits} secuencias).`
           : `Sin sorteos cargados en ${t.title}.`;
 
         const maxS = cands[0]?.score || 1;
