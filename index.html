@@ -148,6 +148,13 @@
     }
     button.primary { background: var(--accent); color: #f8fafc; }
     button.danger { border-color: var(--danger); color: var(--danger); }
+    button.mini-del {
+      padding: 5px 9px;
+      font-size: 0.72rem;
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.08);
+    }
     input[type="file"] { display: none; }
 
     .msg { margin-top: 10px; font-size: 0.84rem; font-weight: 700; color: var(--accent-bright); min-height: 1.2em; }
@@ -185,9 +192,9 @@
 
     .feed {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
       gap: 8px;
-      max-height: 360px;
+      max-height: 380px;
       overflow-y: auto;
     }
     .row-card {
@@ -201,7 +208,8 @@
       align-items: center;
       gap: 8px;
     }
-    .row-card .num { font-size: 1.15rem; font-weight: 900; color: var(--accent-bright); }
+    .row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .row-card .num { font-size: 1.15rem; font-weight: 900; color: var(--accent-bright); line-height: 1; }
     .row-card .name { font-weight: 800; color: var(--text-strong); font-size: 0.9rem; }
     .row-card .meta { font-size: 0.73rem; color: var(--text); }
   </style>
@@ -303,6 +311,7 @@
       granjita: { prev: "", hour: "09", date: "", span: 11 },
       ruleta: { prev: "", hour: "09", date: "", span: 11 }
     };
+    const manualAnimalTouched = { lotto: false, granjita: false, ruleta: false };
     let bridgeOverride = "";
 
     function normLotto(raw) {
@@ -498,7 +507,7 @@
 
             <div class="card">
               <h2>Manual · ${t.title}</h2>
-              <form class="grid-2" data-form="${t.id}">
+              <form class="grid-2" data-form="${t.id}" autocomplete="off">
                 <div>
                   <label for="mf-${t.id}">Fecha</label>
                   <input type="date" id="mf-${t.id}" value="${today}" required />
@@ -509,11 +518,11 @@
                 </div>
                 <div>
                   <label for="mn-${t.id}">Número</label>
-                  <input type="text" id="mn-${t.id}" placeholder="00 - 36" required />
+                  <input type="text" id="mn-${t.id}" placeholder="00 - 36" autocomplete="off" required />
                 </div>
                 <div>
                   <label for="ma-${t.id}">Animal</label>
-                  <input type="text" id="ma-${t.id}" placeholder="Auto" required />
+                  <input type="text" id="ma-${t.id}" placeholder="Auto" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" required />
                 </div>
                 <div style="grid-column: span 2;">
                   <button class="primary" type="submit" style="width:100%;">Guardar en ${t.title}</button>
@@ -549,29 +558,58 @@
 
         $(`mn-${t.id}`).addEventListener("input", () => {
           const n = normNum($(`mn-${t.id}`).value);
-          if (CATALOGO[n] && !$(`ma-${t.id}`).value) $(`ma-${t.id}`).value = CATALOGO[n];
+          manualAnimalTouched[t.id] = false;
+          if (CATALOGO[n]) {
+            $(`ma-${t.id}`).value = CATALOGO[n];
+          }
+        });
+
+        $(`ma-${t.id}`).addEventListener("input", () => {
+          manualAnimalTouched[t.id] = true;
         });
 
         document.querySelector(`[data-form="${t.id}"]`).addEventListener("submit", (e) => {
           e.preventDefault();
           const numero = normNum($(`mn-${t.id}`).value);
           const hrKey = $(`mh-${t.id}`).value;
+          const typedAnimal = $(`ma-${t.id}`).value.trim();
+          const animal = (CATALOGO[numero] && !manualAnimalTouched[t.id])
+            ? CATALOGO[numero]
+            : (typedAnimal || CATALOGO[numero] || "");
           const row = {
             loteria: t.id,
             fecha: $(`mf-${t.id}`).value.trim(),
             hora: formatDrawHour(hrKey) || "08:00 AM",
             numero,
-            animal: $(`ma-${t.id}`).value.trim() || CATALOGO[numero] || ""
+            animal
           };
           saveData(true);
+          const filteredExisting = data.filter((r) => slotKey(r) !== slotKey(row));
           const before = data.length;
-          const res = dedupBySlot([...data, row]);
+          const res = dedupBySlot([...filteredExisting, row]);
           data = res.rows;
           lastRemovedDups = Math.max(0, before + 1 - data.length);
           saveData(false);
           $(`mn-${t.id}`).value = "";
           $(`ma-${t.id}`).value = "";
+          manualAnimalTouched[t.id] = false;
+          $(`msg-${t.id}`).classList.remove("err");
           $(`msg-${t.id}`).textContent = `Guardado en ${t.title}: ${row.numero} ${row.animal} (${row.hora}).`;
+          renderAll();
+        });
+
+        $(`feed-${t.id}`).addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-del-key]");
+          if (!btn) return;
+          const targetKey = btn.dataset.delKey;
+          const victim = data.find((r) => slotKey(r) === targetKey);
+          if (!victim) return;
+          if (!confirm(`¿Borrar ${victim.numero} ${victim.animal} (${victim.fecha} · ${formatDrawHour(victim.hora) || victim.hora})?`)) return;
+          saveData(true);
+          data = data.filter((r) => slotKey(r) !== targetKey);
+          saveData(false);
+          $(`msg-${t.id}`).classList.remove("err");
+          $(`msg-${t.id}`).textContent = `Borrado: ${victim.numero} ${victim.animal} (${victim.fecha} · ${formatDrawHour(victim.hora) || victim.hora}).`;
           renderAll();
         });
       }
@@ -781,7 +819,10 @@
         $(`feed-${t.id}`).innerHTML = filtered.slice(0, 120).map((r) => `
           <div class="row-card">
             <div><div class="name">${r.animal}</div><div class="meta">${r.fecha} · ${formatDrawHour(r.hora) || "8:00 AM–7:00 PM"}</div></div>
-            <div class="num">${r.numero}</div>
+            <div class="row-right">
+              <div class="num">${r.numero}</div>
+              <button class="mini-del" type="button" data-del-key="${slotKey(r)}">Borrar</button>
+            </div>
           </div>
         `).join("") || `<div class="pick"><span>Sin historial</span></div>`;
       }
