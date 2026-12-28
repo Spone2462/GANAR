@@ -330,6 +330,12 @@
       return s;
     }
 
+    function canonLbl(r) {
+      const num = normNum(r?.numero);
+      const name = CATALOGO[num] || String(r?.animal || "").trim();
+      return `${num} · ${name}`;
+    }
+
     function hourToNum(h) {
       const s = String(h ?? "").trim().toUpperCase();
       if (!s) return null;
@@ -355,6 +361,13 @@
       const n = hourToNum(h);
       if (n === null || !DRAW_HOURS.includes(n)) return "";
       return String(n).padStart(2, "0");
+    }
+
+    function nextDrawHourKey(hrKey) {
+      const n = Number(hrKey);
+      const idx = DRAW_HOURS.indexOf(n);
+      const nextHr = DRAW_HOURS[(idx >= 0 ? idx + 1 : 0) % DRAW_HOURS.length];
+      return String(nextHr).padStart(2, "0");
     }
 
     function slotKey(r) {
@@ -404,9 +417,13 @@
     }
 
     function sortAsc(rows) {
-      return [...rows].sort((a, b) =>
-        `${a.fecha || ""} ${normHourKey(a.hora)}`.localeCompare(`${b.fecha || ""} ${normHourKey(b.hora)}`)
-      );
+      return [...rows].sort((a, b) => {
+        const dCmp = String(a.fecha || "").localeCompare(String(b.fecha || ""));
+        if (dCmp !== 0) return dCmp;
+        const ha = hourToNum(a.hora) ?? -1;
+        const hb = hourToNum(b.hora) ?? -1;
+        return ha - hb;
+      });
     }
 
     function daysBetween(aStr, bStr) {
@@ -593,8 +610,11 @@
           $(`mn-${t.id}`).value = "";
           $(`ma-${t.id}`).value = "";
           manualAnimalTouched[t.id] = false;
+          const nextKey = nextDrawHourKey(hrKey);
+          $(`mh-${t.id}`).value = nextKey;
+          overrides[t.id].hour = nextKey;
           $(`msg-${t.id}`).classList.remove("err");
-          $(`msg-${t.id}`).textContent = `Guardado en ${t.title}: ${row.numero} ${row.animal} (${row.hora}).`;
+          $(`msg-${t.id}`).textContent = `Guardado en ${t.title}: ${row.numero} ${row.animal} (${row.hora}). Siguiente: ${formatDrawHour(nextKey)}.`;
           renderAll();
         });
 
@@ -620,12 +640,10 @@
           const pool = sortAsc(data).filter((r) => normLotto(r.loteria) === id);
           const last = pool[pool.length - 1];
           if (!last) return;
-          overrides[id].prev = `${last.numero} · ${last.animal}`;
+          overrides[id].prev = canonLbl(last);
           const hn = hourToNum(last.hora);
           if (hn !== null) {
-            const idx = DRAW_HOURS.indexOf(hn);
-            const nextHr = DRAW_HOURS[(idx >= 0 ? idx + 1 : 0) % DRAW_HOURS.length];
-            overrides[id].hour = String(nextHr).padStart(2, "0");
+            overrides[id].hour = nextDrawHourKey(String(hn));
           }
           if (last.fecha) {
             overrides[id].date = last.fecha;
@@ -676,10 +694,10 @@
         const desc = [...pool].reverse();
         const refDate = overrides[t.id].date || $(`date-${t.id}`).value || desc[0]?.fecha || new Date().toISOString().slice(0, 10);
         const span = overrides[t.id].span || Number($(`span-${t.id}`).value) || 11;
-        const labels = Array.from(new Set(pool.map((r) => `${r.numero} · ${r.animal}`))).sort();
+        const labels = Array.from(new Set(pool.map((r) => canonLbl(r)))).sort();
 
         const lastRow = pool[pool.length - 1];
-        const defPrev = lastRow ? `${lastRow.numero} · ${lastRow.animal}` : "";
+        const defPrev = lastRow ? canonLbl(lastRow) : "";
         const chosenPrev = overrides[t.id].prev || defPrev;
         $(`prev-${t.id}`).innerHTML = labels.length
           ? labels.map((l) => `<option value="${l}">${l}</option>`).join("")
@@ -688,7 +706,7 @@
 
         const hn = hourToNum(lastRow?.hora);
         const defHr = hn !== null && DRAW_HOURS.includes(hn)
-          ? String(DRAW_HOURS[(DRAW_HOURS.indexOf(hn) + 1) % DRAW_HOURS.length]).padStart(2, "0")
+          ? nextDrawHourKey(String(hn))
           : "09";
         const chosenHr = DRAW_HOURS.includes(Number(overrides[t.id].hour)) ? overrides[t.id].hour : defHr;
         $(`hour-${t.id}`).value = chosenHr;
@@ -709,7 +727,7 @@
 
         for (let i = 0; i < pool.length; i++) {
           const r = pool[i];
-          const lbl = `${r.numero} · ${r.animal}`;
+          const lbl = canonLbl(r);
           const rHrKey = normHourKey(r.hora);
           const rIdx = DRAW_HOURS.indexOf(Number(rHrKey));
           hot.set(lbl, (hot.get(lbl) || 0) + 1);
@@ -722,18 +740,18 @@
           if (targetDay && r.fecha.slice(8, 10) === targetDay) dayMap.set(lbl, (dayMap.get(lbl) || 0) + 1);
           if (i < pool.length - 1 && lbl === targetPrev) {
             hits++;
-            const nxt = `${pool[i + 1].numero} · ${pool[i + 1].animal}`;
+            const nxt = canonLbl(pool[i + 1]);
             trans.set(nxt, (trans.get(nxt) || 0) + 1);
           }
         }
 
         const last3 = pool.slice(-3);
-        const last3Set = new Set(last3.map((r) => `${r.numero} · ${r.animal}`));
+        const last3Set = new Set(last3.map((r) => canonLbl(r)));
         const chainMap = new Map();
         for (let i = 0; i < pool.length - 1; i++) {
-          const cur = `${pool[i].numero} · ${pool[i].animal}`;
+          const cur = canonLbl(pool[i]);
           if (last3Set.has(cur)) {
-            const nxt = `${pool[i + 1].numero} · ${pool[i + 1].animal}`;
+            const nxt = canonLbl(pool[i + 1]);
             chainMap.set(nxt, (chainMap.get(nxt) || 0) + 1);
           }
         }
@@ -831,9 +849,9 @@
     }
 
     function renderBridge(granjita, lotto) {
-      const gLabels = Array.from(new Set(granjita.map((r) => `${r.numero} · ${r.animal}`))).sort();
+      const gLabels = Array.from(new Set(granjita.map((r) => canonLbl(r)))).sort();
       const lastG = granjita[granjita.length - 1];
-      const defG = lastG ? `${lastG.numero} · ${lastG.animal}` : "";
+      const defG = lastG ? canonLbl(lastG) : "";
       const chosenG = bridgeOverride || $("b-granjita").value || defG;
       $("b-granjita").innerHTML = gLabels.length
         ? gLabels.map((l) => `<option value="${l}">${l}</option>`).join("")
@@ -853,7 +871,7 @@
       const pull = new Map();
       const hitDates = [];
       for (const g of granjita) {
-        if (`${g.numero} · ${g.animal}` !== targetG) continue;
+        if (canonLbl(g) !== targetG) continue;
         const gHr = hourToNum(g.hora);
         const matches = (lottoByDate.get(g.fecha) || []).filter((l) => {
           const lHr = hourToNum(l.hora);
@@ -863,7 +881,7 @@
         if (matches.length) {
           hitDates.push(g.fecha);
           for (const m of matches) {
-            const lbl = `${m.numero} · ${m.animal}`;
+            const lbl = canonLbl(m);
             const cur = pull.get(lbl) || { count: 0, dates: [] };
             cur.count++;
             cur.dates.push(g.fecha);
@@ -906,7 +924,7 @@
     $("btn-bridge-last").addEventListener("click", () => {
       const pool = sortAsc(data).filter((r) => normLotto(r.loteria) === "granjita");
       const last = pool[pool.length - 1];
-      if (last) bridgeOverride = `${last.numero} · ${last.animal}`;
+      if (last) bridgeOverride = canonLbl(last);
       renderAll();
     });
 
