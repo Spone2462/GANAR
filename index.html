@@ -3,604 +3,807 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tracker Animalitos — Lotto Activo &amp; La Granjita</title>
+  <title>Radar Animalitos · v3.0 Todo Incluido</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-2: #38bdf8;
-      --warn: #f59e0b;
-      --border: #334155;
+      --paper: #f4efe6;
+      --ink: #17181a;
+      --ink-soft: #5c5f66;
+      --panel: #fffdf9;
+      --line: #dcd4c6;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --teal: #0f766e;
+      --rose: #be123c;
+      --blue: #1d4ed8;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 14px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      padding: 20px 14px 72px;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 14px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+    .shell { max-width: 1220px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 20px;
     }
-    h1, h2, h3 { margin: 0 0 8px; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    button, select, input {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.92rem;
+    .kicker {
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--amber);
     }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
-    button.active { outline: 2px solid var(--accent-2); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .stat .val { font-size: 1.25rem; font-weight: 700; color: var(--accent-2); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+    h1 { font-size: clamp(1.65rem, 3.6vw, 2.5rem); line-height: 1.05; font-weight: 800; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill {
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-      background: var(--panel-2); border: 1px solid var(--border); font-size: 0.8rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
-    .tripleta-box {
-      background: var(--panel-2); border: 1px solid var(--accent); border-radius: 12px; padding: 12px;
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
     }
-    .alert {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid var(--warn);
-      color: #fde68a;
-      padding: 10px 12px;
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .span-12 { grid-column: span 12; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    @media (max-width: 940px) {
+      .span-7, .span-6, .span-5, .span-4 { grid-column: span 12; }
+    }
+
+    h2 {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .muted { color: var(--ink-soft); font-size: 0.8rem; font-weight: 500; text-transform: none; letter-spacing: 0; }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: #faf7f2;
+      color: var(--ink);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      resize: vertical;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: var(--ink-soft);
+    }
+    .opts label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+    button, .file-btn {
+      border: 1.5px solid var(--ink);
       border-radius: 10px;
-      font-size: 0.9rem;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--panel);
+      color: var(--ink);
     }
-    .list-scroll { max-height: 280px; overflow: auto; }
+    button:active, .file-btn:active { transform: scale(0.98); }
+    .primary { background: var(--ink); color: var(--paper); }
+    .accent { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .danger { border-color: var(--rose); color: var(--rose); }
+    input[type="file"] { display: none; }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      min-height: 1.3em;
+      color: var(--teal);
+      font-weight: 700;
+    }
+    .msg.err { color: var(--rose); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+    input, select {
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 11px;
+      background: #faf7f2;
+      color: var(--ink);
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    .rank-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      background: #faf7f2;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chip strong { font-size: 1.05rem; }
+    .chip span { font-size: 0.8rem; color: var(--ink-soft); }
+    .chip em { font-style: normal; font-size: 0.74rem; font-weight: 700; color: var(--amber); }
+    .bar {
+      width: 100%;
+      height: 6px;
+      background: #e6dfd3;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .bar > i { display: block; height: 100%; background: var(--amber); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 820px) {
+      .controls { grid-template-columns: 1fr 1fr; }
+    }
+    .feed {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 8px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+    .draw {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .draw.c-amber { border-left-color: var(--amber); }
+    .draw.c-teal { border-left-color: var(--teal); }
+    .draw.c-rose { border-left-color: var(--rose); }
+    .draw .num { font-size: 1.15rem; font-weight: 800; color: var(--amber); }
+    .draw .name { font-weight: 700; font-size: 0.92rem; }
+    .draw .meta { font-size: 0.75rem; color: var(--ink-soft); }
+    .pager {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+    }
+    .ref-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ref-tag {
+      background: var(--amber-soft);
+      border: 1px solid #f59e0b55;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sync-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 700px) {
+      .sync-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="row" style="justify-content: space-between;">
-        <div>
-          <h1>Tracker Animalitos</h1>
-          <div class="muted">Estadística descriptiva histórica (frecuencia, transiciones, saltos, repeticiones 5-7 y atracciones). No garantiza resultados.</div>
+  <div class="shell">
+    <header>
+      <div>
+        <div class="kicker">Radar Animalitos · v3.0 Todo Incluido</div>
+        <h1>Panel Completo de Sorteos</h1>
+      </div>
+      <div class="pill-row">
+        <div class="pill">Total: <span id="st-total">0</span></div>
+        <div class="pill">Filtrados: <span id="st-filtered">0</span></div>
+        <div class="pill">Última fecha: <span id="st-last">—</span></div>
+        <div class="pill">Únicos: <span id="st-uniq">0</span></div>
+      </div>
+    </header>
+
+    <div class="bento">
+      <section class="box span-7">
+        <h2>Importador JSON completo <span class="muted">Archivo o texto</span></h2>
+        <textarea id="json-box" placeholder='Pega aquí tu arreglo JSON: [{"fecha":"2026-05-17","hora":"09:00 AM","numero":"03","animal":"Ciempiés"}]'></textarea>
+        <div class="opts">
+          <label><input type="checkbox" id="opt-zero" checked /> Normalizar "0" → "00"</label>
+          <label><input type="checkbox" id="opt-repair" checked /> Intentar cerrar JSON truncado</label>
+          <label><input type="checkbox" id="opt-catalog" checked /> Completar animal faltante</label>
         </div>
-        <div class="tabs" id="gameTabs">
-          <button class="active" data-game="lotto_activo">Lotto Activo</button>
-          <button data-game="la_granjita">La Granjita</button>
+        <div class="toolbar">
+          <label class="file-btn" for="json-file">Subir .json</label>
+          <input type="file" id="json-file" accept=".json,application/json" />
+          <button class="accent" id="btn-merge" type="button">Fusionar sin duplicar</button>
+          <button class="primary" id="btn-replace" type="button">Reemplazar todo</button>
+          <button class="teal" id="btn-export-json" type="button">Exportar JSON</button>
+          <button class="blue" id="btn-export-csv" type="button">Exportar CSV</button>
+          <button id="btn-copy-json" type="button">Copiar JSON</button>
+          <button id="btn-sample" type="button">Ejemplo</button>
+          <button class="danger" id="btn-wipe" type="button">Vaciar</button>
         </div>
-      </div>
+        <div class="msg" id="msg"></div>
+      </section>
 
-      <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;" />
+      <section class="box span-5">
+        <h2>Agregar sorteo manual <span class="muted">1 registro</span></h2>
+        <form id="manual-form" class="form-grid">
+          <div class="field">
+            <label for="m-fecha">Fecha</label>
+            <input type="date" id="m-fecha" required />
+          </div>
+          <div class="field">
+            <label for="m-hora">Hora</label>
+            <input type="text" id="m-hora" placeholder="09:00 AM" required />
+          </div>
+          <div class="field">
+            <label for="m-numero">Número</label>
+            <input type="text" id="m-numero" placeholder="00 - 36" required />
+          </div>
+          <div class="field">
+            <label for="m-animal">Animal</label>
+            <input type="text" id="m-animal" placeholder="Auto o manual" required />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <button class="accent" type="submit" style="width:100%;">Guardar sorteo manual</button>
+          </div>
+        </form>
+      </section>
 
-      <div class="row">
-        <label class="pill">
-          Cargar JSON completo:
-          <input type="file" id="jsonFile" accept=".json,application/json" style="display:none;" />
-        </label>
-        <button id="btnPickFile" class="primary">Seleccionar archivo .json</button>
-        <button id="btnTryRepo">Intentar leer ./data/sorteos.json</button>
-        <button id="btnExport">Exportar JSON limpio</button>
-        <button id="btnClear">Limpiar base local</button>
-        <label class="row muted">
-          <input type="checkbox" id="chkRepeatBonus" checked />
-          Bono repetición 5–7h
-        </label>
-      </div>
-      <div id="statusMsg" class="muted" style="margin-top:8px;">Listo para cargar tu respaldo JSON.</div>
-    </div>
+      <section class="box span-4">
+        <h2>Top repeticiones <span class="muted">Top 10</span></h2>
+        <div class="rank-list" id="top-list"></div>
+      </section>
 
-    <div class="grid-3" id="auditStats"></div>
-    <div id="auditWarnings"></div>
+      <section class="box span-4">
+        <h2>Más tiempo sin salir</h2>
+        <div class="rank-list" id="cold-list"></div>
+      </section>
 
-    <div class="grid-2">
-      <div class="card">
-        <h2>Top 10 — Próxima hora</h2>
-        <div class="muted" id="nextHourHint">Agrega o carga resultados para calcular.</div>
-        <table>
-          <thead>
-            <tr><th>#</th><th>Animal</th><th>Score</th><th>Motivo principal</th></tr>
-          </thead>
-          <tbody id="top10Body"></tbody>
-        </table>
-      </div>
+      <section class="box span-4">
+        <h2>Último sorteo por animal</h2>
+        <div class="rank-list" id="recent-list"></div>
+      </section>
 
-      <div class="card">
-        <h2>Tripleta Animal (3 en 11 sorteos)</h2>
-        <div id="tripletaBox" class="tripleta-box">Sin datos suficientes.</div>
-        <h3 style="margin-top:12px;">Alternativas</h3>
-        <table>
-          <thead><tr><th>Combinación</th><th>Score</th><th>Saltos/Co-ocurrencia</th></tr></thead>
-          <tbody id="tripletaAltBody"></tbody>
-        </table>
-      </div>
-    </div>
+      <section class="box span-4">
+        <h2>Sorteos por hora</h2>
+        <div class="rank-list" id="hour-list"></div>
+      </section>
 
-    <div class="grid-2">
-      <div class="card">
-        <h2>Repeticiones mismo día (Horas 5, 6 y 7)</h2>
-        <div class="muted" id="repeatSummary">Calculando...</div>
-        <table>
-          <thead><tr><th>Día</th><th>Muestras 5–7h</th><th>Repiten hoy</th><th>%</th></tr></thead>
-          <tbody id="repeatDaysBody"></tbody>
-        </table>
-      </div>
+      <section class="box span-4">
+        <h2>Quinielas / pares <span class="muted">Días repetidos</span></h2>
+        <div class="rank-list" id="pair-list"></div>
+      </section>
 
-      <div class="card">
-        <h2>Atracción / Arrastre entre animales</h2>
-        <div class="muted" id="attrHint">Basado en el último animal salido.</div>
-        <table>
-          <thead><tr><th>Atrae a</th><th>Ventana</th><th>Veces</th><th>Intervalo prom.</th></tr></thead>
-          <tbody id="attrBody"></tbody>
-        </table>
-      </div>
-    </div>
+      <section class="box span-4">
+        <h2>Tripletas recientes <span class="muted">Últimos 3</span></h2>
+        <div class="rank-list" id="triple-list"></div>
+      </section>
 
-    <div class="card">
-      <h2>Agregar resultado manual</h2>
-      <form id="manualForm" class="row">
-        <input type="date" id="mFecha" required />
-        <select id="mHora" required>
-          <option value="09">09</option><option value="10">10</option><option value="11">11</option>
-          <option value="12">12</option><option value="13">13</option><option value="14">14</option>
-          <option value="15">15</option><option value="16">16</option><option value="17">17</option>
-          <option value="18">18</option><option value="19">19</option>
-        </select>
-        <input type="text" id="mNumero" placeholder="Núm (ej. 04, 00)" style="width:120px;" required />
-        <input type="text" id="mAnimal" placeholder="Animal (ej. Alacran)" style="width:180px;" required />
-        <button type="submit" class="primary">Guardar / Reemplazar</button>
-      </form>
-    </div>
+      <section class="box span-12">
+        <h2>Historial filtrable <span class="muted">Sin corte oculto</span></h2>
+        <div class="controls">
+          <input type="search" id="q" placeholder="Buscar por animal, número o fecha..." />
+          <select id="hour-filter"><option value="">Todas las horas</option></select>
+          <input type="date" id="date-from" title="Desde" />
+          <input type="date" id="date-to" title="Hasta" />
+          <button id="btn-reset-filters" type="button">Limpiar</button>
+        </div>
+        <div class="feed" id="feed"></div>
+        <div class="pager">
+          <span id="pager-info">0 de 0</span>
+          <div class="toolbar" style="margin-top:0">
+            <button id="btn-more" type="button">Cargar 100 más</button>
+            <button id="btn-all" type="button">Mostrar todos</button>
+          </div>
+        </div>
+      </section>
 
-    <div class="card">
-      <h2>Últimos registros cargados</h2>
-      <div class="list-scroll">
-        <table>
-          <thead><tr><th>Juego</th><th>Fecha</th><th>Hora</th><th>Núm</th><th>Animal</th></tr></thead>
-          <tbody id="recentBody"></tbody>
-        </table>
-      </div>
+      <section class="box span-12">
+        <h2>Respaldo en la nube (opcional) <span class="muted">GET JSON / POST fusión</span></h2>
+        <div class="sync-row">
+          <input type="url" id="cloud-url" placeholder="https://tu-endpoint-json.example/sorteos" />
+          <button class="teal" id="btn-cloud-pull" type="button">Descargar nube</button>
+          <button class="primary" id="btn-cloud-push" type="button">Subir nube</button>
+        </div>
+      </section>
+
+      <section class="box span-12">
+        <h2>Referencia rápida Lotto Activo <span class="muted">Toca para rellenar manual</span></h2>
+        <div class="ref-grid" id="ref-grid"></div>
+      </section>
     </div>
   </div>
 
   <script>
-    const OFFICIAL_MAP = {
-      "00": "Ballena", "0": "Delfin", "01": "Carnero", "02": "Toro", "03": "Ciempies",
-      "04": "Alacran", "05": "Leon", "06": "Rana", "07": "Perico", "08": "Raton",
-      "09": "Aguila", "10": "Tigre", "11": "Gato", "12": "Caballo", "13": "Mono",
+    const STORAGE_KEY = "radar_animalitos_v3_data";
+    const CLOUD_KEY = "radar_animalitos_v3_cloud_url";
+    const PAGE_STEP = 100;
+    const $ = (id) => document.getElementById(id);
+
+    const LOTTO_ACTIVO = {
+      "00": "Ballena", "0": "Ballena", "01": "Carnero", "02": "Toro", "03": "Ciempiés",
+      "04": "Alacrán", "05": "León", "06": "Rana", "07": "Perico", "08": "Ratón",
+      "09": "Águila", "10": "Tigre", "11": "Gato", "12": "Caballo", "13": "Mono",
       "14": "Paloma", "15": "Zorro", "16": "Oso", "17": "Pavo", "18": "Burro",
       "19": "Chivo", "20": "Cochino", "21": "Gallo", "22": "Camello", "23": "Cebra",
       "24": "Iguana", "25": "Gallina", "26": "Vaca", "27": "Perro", "28": "Zamuro",
-      "29": "Elefante", "30": "Caiman", "31": "Lapa", "32": "Ardilla", "33": "Pescado",
+      "29": "Elefante", "30": "Caimán", "31": "Lapa", "32": "Ardilla", "33": "Pescado",
       "34": "Venado", "35": "Jirafa", "36": "Culebra"
     };
 
-    const DB_NAME = "TrackerAnimalitosDB";
-    const STORE_NAME = "sorteos";
-    let currentGame = "lotto_activo";
-    let records = [];
+    let data = loadData();
+    let visibleLimit = PAGE_STEP;
 
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: "id" });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
+    function loadData() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
     }
 
-    async function saveAllToDB(items) {
-      const db = await openDB();
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      const store = tx.objectStore(STORE_NAME);
-      store.clear();
-      for (const item of items) store.put(item);
-      return new Promise((res, rej) => {
-        tx.oncomplete = res;
-        tx.onerror = () => rej(tx.error);
-      });
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
 
-    async function loadAllFromDB() {
-      const db = await openDB();
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const store = tx.objectStore(STORE_NAME);
-      return new Promise((res, rej) => {
-        const req = store.getAll();
-        req.onsuccess = () => res(req.result || []);
-        req.onerror = () => rej(req.error);
-      });
+    function setMsg(text, isErr = false) {
+      const el = $("msg");
+      el.textContent = text;
+      el.classList.toggle("err", isErr);
     }
 
-    function normalizeAnimal(name, num) {
-      const clean = (name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-      if (clean) return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
-      return OFFICIAL_MAP[num] || "Desconocido";
+    function normalizeNumber(num, normZero = true) {
+      const clean = String(num ?? "").trim();
+      if (!clean) return "";
+      if (normZero && (clean === "0" || clean === "00")) return "00";
+      if (/^\d$/.test(clean)) return "0" + clean;
+      return clean;
     }
 
-    function normalizeNum(num, animal) {
-      const s = String(num ?? "").trim();
-      if (s === "0" && /delf/i.test(animal || "")) return "0";
-      if (s === "00" || /ballen/i.test(animal || "")) return "00";
-      if (/^\d$/.test(s)) return "0" + s;
+    function tryRepairJson(raw) {
+      let s = raw.trim();
+      if (!s.startsWith("[")) return s;
+      const lastCompleteObj = s.lastIndexOf("}");
+      if (lastCompleteObj > 0) {
+        const tail = s.slice(lastCompleteObj + 1).trim();
+        if (!tail.endsWith("]")) s = s.slice(0, lastCompleteObj + 1) + "]";
+      }
       return s;
     }
 
-    function normalizeRecord(raw, fallbackGame = "lotto_activo") {
-      const juegoRaw = String(raw.juego || raw.loteria || fallbackGame).toLowerCase();
-      const juego = juegoRaw.includes("granj") ? "la_granjita" : "lotto_activo";
-      const fecha = String(raw.fecha || "").slice(0, 10);
-      const hora = String(raw.hora ?? "").padStart(2, "0").slice(0, 2);
-      const numero = normalizeNum(raw.numero, raw.animal);
-      const animal = normalizeAnimal(raw.animal, numero);
-      if (!fecha || !hora) return null;
-      return { id: `${juego}|${fecha}|${hora}`, juego, fecha, hora, numero, animal };
+    function parseIncoming(rawText) {
+      const clean = rawText.trim();
+      if (!clean) throw new Error("El campo JSON está vacío.");
+      const normZero = $("opt-zero").checked;
+      const tryRepair = $("opt-repair").checked;
+      const fillCatalog = $("opt-catalog").checked;
+
+      let parsed;
+      try {
+        parsed = JSON.parse(clean);
+      } catch (err) {
+        if (!tryRepair) throw err;
+        parsed = JSON.parse(tryRepairJson(clean));
+      }
+
+      const list = Array.isArray(parsed) ? parsed : (parsed.registros || parsed.data || parsed.sorteos);
+      if (!Array.isArray(list)) throw new Error("El JSON debe ser un arreglo [...]");
+
+      return list
+        .map((r) => {
+          const numero = normalizeNumber(r?.numero, normZero);
+          const rawAnimal = String(r?.animal ?? "").trim();
+          const animal = rawAnimal || (fillCatalog && LOTTO_ACTIVO[numero] ? LOTTO_ACTIVO[numero] : "");
+          return {
+            fecha: String(r?.fecha ?? "").trim(),
+            hora: String(r?.hora ?? "").trim(),
+            numero,
+            animal
+          };
+        })
+        .filter((x) => x.fecha || x.numero || x.animal);
     }
 
-    function parseUploadedJSON(text) {
-      const parsed = JSON.parse(text);
-      const arr = Array.isArray(parsed)
-        ? parsed
-        : (parsed.resultados || parsed.sorteos || parsed.data || []);
-      if (!Array.isArray(arr)) throw new Error("El JSON no contiene un arreglo de sorteos.");
+    function mergeRows(incoming) {
       const map = new Map();
-      for (const r of arr) {
-        const norm = normalizeRecord(r, currentGame);
-        if (norm) map.set(norm.id, norm);
+      for (const item of [...data, ...incoming]) {
+        const key = `${item.fecha}|${item.hora}|${item.numero}|${item.animal}`.toLowerCase();
+        map.set(key, item);
       }
-      return Array.from(map.values());
+      data = Array.from(map.values());
     }
 
-    function sortRecords(list) {
-      return [...list].sort((a, b) =>
-        a.fecha.localeCompare(b.fecha) || a.hora.localeCompare(b.hora)
-      );
+    function applyImport(mode) {
+      try {
+        const incoming = parseIncoming($("json-box").value);
+        if (mode === "replace") {
+          data = incoming;
+          visibleLimit = PAGE_STEP;
+          setMsg(`Reemplazado: ${data.length} registros cargados.`);
+        } else {
+          mergeRows(incoming);
+          setMsg(`Fusionado: ${incoming.length} entrantes · ${data.length} únicos.`);
+        }
+        saveData();
+        render();
+      } catch (err) {
+        setMsg(`Error al importar JSON: ${err.message}`, true);
+      }
     }
 
-    function getDayName(dateStr) {
-      const [y, m, d] = dateStr.split("-").map(Number);
-      const days = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-      return days[new Date(y, (m || 1) - 1, d || 1).getDay()] || "?";
+    function colorClass(num) {
+      const n = Number(num);
+      if (Number.isNaN(n)) return "";
+      if (n % 3 === 0) return "c-amber";
+      if (n % 3 === 1) return "c-teal";
+      return "c-rose";
     }
 
-    function analyzeGame(list) {
-      const sorted = sortRecords(list);
-      const total = sorted.length;
-      if (!total) return null;
+    function renderChips(containerId, items, formatter) {
+      $(containerId).innerHTML = items.length
+        ? items.map(formatter).join("")
+        : `<div class="chip"><span>Sin datos aún</span></div>`;
+    }
 
-      const byDate = new Map();
-      const freq = new Map();
-      const lastSeenIdx = new Map();
-      const gaps = new Map();
-      const transNext = new Map(); // prevAnimal -> Map(nextAnimal -> count)
-      const attrWindows = new Map(); // A -> Map(B -> { next:0, short:0, mid:0, distances:[] })
+    function renderRefGrid() {
+      const keys = Object.keys(LOTTO_ACTIVO).filter((k) => k !== "0");
+      $("ref-grid").innerHTML = keys
+        .map((k) => `<button type="button" class="ref-tag" data-num="${k}">${k} · ${LOTTO_ACTIVO[k]}</button>`)
+        .join("");
 
-      sorted.forEach((r, idx) => {
-        const key = r.animal;
-        freq.set(key, (freq.get(key) || 0) + 1);
-        if (lastSeenIdx.has(key)) {
-          const gap = idx - lastSeenIdx.get(key);
-          if (!gaps.has(key)) gaps.set(key, []);
-          gaps.get(key).push(gap);
-        }
-        lastSeenIdx.set(key, idx);
-
-        if (!byDate.has(r.fecha)) byDate.set(r.fecha, []);
-        byDate.get(r.fecha).push(r);
-
-        if (idx > 0) {
-          const prev = sorted[idx - 1].animal;
-          if (!transNext.has(prev)) transNext.set(prev, new Map());
-          const m = transNext.get(prev);
-          m.set(key, (m.get(key) || 0) + 1);
-        }
-
-        for (let step = 1; step <= 11 && idx + step < sorted.length; step++) {
-          const target = sorted[idx + step].animal;
-          if (!attrWindows.has(key)) attrWindows.set(key, new Map());
-          const inner = attrWindows.get(key);
-          if (!inner.has(target)) inner.set(target, { next: 0, short: 0, mid: 0, distances: [] });
-          const entry = inner.get(target);
-          if (step === 1) entry.next++;
-          else if (step <= 3) entry.short++;
-          else entry.mid++;
-          entry.distances.push(step);
-        }
+      $("ref-grid").querySelectorAll(".ref-tag").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const num = btn.dataset.num;
+          $("m-numero").value = num;
+          $("m-animal").value = LOTTO_ACTIVO[num];
+          if (!$("m-fecha").value) $("m-fecha").value = new Date().toISOString().slice(0, 10);
+          setMsg(`Seleccionado ${num} · ${LOTTO_ACTIVO[num]} en el formulario manual.`);
+        });
       });
-
-      const last = sorted[total - 1];
-      const sameDayToday = new Set((byDate.get(last.fecha) || []).map(x => x.animal));
-      const nextHourNum = Number(last.hora) + 1;
-      const isClosingHour = [17, 18, 19].includes(nextHourNum) || ["5", "6", "7", "17", "18", "19"].includes(last.hora);
-
-      // Repeticiones en horas 5, 6, 7 (o 17, 18, 19) por día de semana
-      const dayStats = Array.from({ length: 7 }, () => ({ samples: 0, repeats: 0 }));
-      for (const [fecha, dayItems] of byDate.entries()) {
-        const seenBefore = new Set();
-        const [y, m, d] = fecha.split("-").map(Number);
-        const dow = new Date(y, (m || 1) - 1, d || 1).getDay();
-        for (const item of dayItems) {
-          const h = Number(item.hora);
-          if ([5, 6, 7, 17, 18, 19].includes(h) && seenBefore.size > 0) {
-            dayStats[dow].samples++;
-            if (seenBefore.has(item.animal)) dayStats[dow].repeats++;
-          }
-          seenBefore.add(item.animal);
-        }
-      }
-
-      const lastDow = (() => {
-        const [y, m, d] = last.fecha.split("-").map(Number);
-        return new Date(y, (m || 1) - 1, d || 1).getDay();
-      })();
-      const todayRepeatRate = dayStats[lastDow].samples
-        ? dayStats[lastDow].repeats / dayStats[lastDow].samples
-        : 0;
-
-      const repeatBonusEnabled = document.getElementById("chkRepeatBonus").checked;
-      const candidates = Array.from(freq.keys()).map(animal => {
-        const baseFreq = (freq.get(animal) || 0) / total;
-        const transCount = (transNext.get(last.animal)?.get(animal)) || 0;
-        const prevTotal = freq.get(last.animal) || 1;
-        const transRate = transCount / prevTotal;
-        const currentGap = total - (lastSeenIdx.get(animal) ?? 0);
-        const arrGaps = gaps.get(animal) || [12];
-        const avgGap = arrGaps.reduce((a, b) => a + b, 0) / arrGaps.length;
-        const overdueRatio = Math.min(currentGap / Math.max(avgGap, 1), 2.5);
-
-        let bonus = 0;
-        let reason = `Transición ${transCount}x + salto ${currentGap}`;
-        if (repeatBonusEnabled && isClosingHour && sameDayToday.has(animal) && todayRepeatRate >= 0.45) {
-          bonus = 0.25 * todayRepeatRate;
-          reason = `Repite hoy en cierre (${Math.round(todayRepeatRate * 100)}%)`;
-        }
-
-        const score = transRate * 1.4 + baseFreq * 0.6 + overdueRatio * 0.25 + bonus;
-        return { animal, score, reason, currentGap, avgGap, freqCount: freq.get(animal) || 0 };
-      }).sort((a, b) => b.score - a.score);
-
-      // Tripleta (3 animales en 11 sorteos)
-      const scoredForTripleta = [...candidates].slice(0, 14);
-      const triplets = [];
-      for (let i = 0; i < scoredForTripleta.length; i++) {
-        for (let j = i + 1; j < scoredForTripleta.length; j++) {
-          for (let k = j + 1; k < scoredForTripleta.length; k++) {
-            const a = scoredForTripleta[i], b = scoredForTripleta[j], c = scoredForTripleta[k];
-            const score = (a.score + b.score + c.score) / 3;
-            const note = `Saltos: ${a.currentGap}, ${b.currentGap}, ${c.currentGap}`;
-            triplets.push({ combo: [a.animal, b.animal, c.animal], score, note });
-          }
-        }
-      }
-      triplets.sort((x, y) => y.score - x.score);
-
-      // Días cortos / posibles huecos
-      const shortDays = Array.from(byDate.entries())
-        .filter(([, arr]) => arr.length < 6)
-        .map(([fecha, arr]) => `${fecha} (${arr.length})`);
-
-      // Atracciones del último animal
-      const attrMap = attrWindows.get(last.animal) || new Map();
-      const attractions = Array.from(attrMap.entries()).map(([target, info]) => {
-        const totalHits = info.next + info.short + info.mid;
-        const avgDist = info.distances.length
-          ? (info.distances.reduce((s, n) => s + n, 0) / info.distances.length).toFixed(1)
-          : "-";
-        const windowLabel = info.next >= info.short && info.next >= info.mid
-          ? "Siguiente (1)"
-          : info.short >= info.mid ? "Corto (2–3)" : "Medio (4–11)";
-        return { target, windowLabel, totalHits, avgDist };
-      }).sort((a, b) => b.totalHits - a.totalHits).slice(0, 8);
-
-      return {
-        sorted,
-        total,
-        firstDate: sorted[0].fecha,
-        lastDate: last.fecha,
-        last,
-        nextHourNum,
-        top10: candidates.slice(0, 10),
-        triplets: triplets.slice(0, 5),
-        dayStats,
-        attractions,
-        shortDays
-      };
     }
 
     function render() {
-      const gameRecords = records.filter(r => r.juego === currentGame);
-      const analysis = analyzeGame(gameRecords);
+      const sorted = [...data].sort((a, b) =>
+        `${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`)
+      );
 
-      const statsEl = document.getElementById("auditStats");
-      const warnEl = document.getElementById("auditWarnings");
-      const top10Body = document.getElementById("top10Body");
-      const tripletaBox = document.getElementById("tripletaBox");
-      const tripletaAltBody = document.getElementById("tripletaAltBody");
-      const repeatDaysBody = document.getElementById("repeatDaysBody");
-      const repeatSummary = document.getElementById("repeatSummary");
-      const attrBody = document.getElementById("attrBody");
-      const recentBody = document.getElementById("recentBody");
+      const counts = new Map();
+      const lastSeen = new Map();
+      const hours = new Map();
+      const byDate = new Map();
 
-      if (!analysis) {
-        statsEl.innerHTML = `<div class="stat"><div class="muted">Registros</div><div class="val">0</div></div>`;
-        warnEl.innerHTML = "";
-        top10Body.innerHTML = "";
-        tripletaBox.textContent = "Carga un JSON o agrega sorteos manualmente.";
-        tripletaAltBody.innerHTML = "";
-        repeatDaysBody.innerHTML = "";
-        repeatSummary.textContent = "Sin datos.";
-        attrBody.innerHTML = "";
-        recentBody.innerHTML = "";
-        return;
+      for (const row of sorted) {
+        if (row.hora) hours.set(row.hora, (hours.get(row.hora) || 0) + 1);
+        const label = `${row.numero || "?"} · ${row.animal || "Sin nombre"}`;
+        counts.set(label, (counts.get(label) || 0) + 1);
+        if (!lastSeen.has(label)) lastSeen.set(label, row);
+        if (row.fecha) {
+          if (!byDate.has(row.fecha)) byDate.set(row.fecha, []);
+          byDate.get(row.fecha).push(row.numero || "?");
+        }
       }
 
-      statsEl.innerHTML = `
-        <div class="stat"><div class="muted">Total registros</div><div class="val">${analysis.total}</div></div>
-        <div class="stat"><div class="muted">Rango de fechas</div><div class="val" style="font-size:1rem;">${analysis.firstDate} → ${analysis.lastDate}</div></div>
-        <div class="stat"><div class="muted">Último sorteo</div><div class="val" style="font-size:1rem;">${analysis.last.hora}h · ${analysis.last.numero} ${analysis.last.animal}</div></div>
-      `;
+      $("st-total").textContent = sorted.length;
+      $("st-last").textContent = sorted[0]?.fecha || "—";
+      $("st-uniq").textContent = lastSeen.size;
 
-      warnEl.innerHTML = analysis.shortDays.length
-        ? `<div class="alert">Días con pocos registros (revisar si hubo suspensión o corte de respaldo): ${analysis.shortDays.slice(-10).join(", ")}</div>`
-        : "";
+      const hourSel = $("hour-filter");
+      const currentHour = hourSel.value;
+      const sortedHours = Array.from(hours.keys()).sort();
+      hourSel.innerHTML = `<option value="">Todas las horas</option>` +
+        sortedHours.map((h) => `<option value="${h}">${h}</option>`).join("");
+      hourSel.value = currentHour;
 
-      document.getElementById("nextHourHint").textContent =
-        `Estimación para la franja siguiente a ${analysis.last.hora}h (${analysis.last.fecha}).`;
+      const top = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const maxTop = top[0]?.[1] || 1;
+      renderChips("top-list", top, ([label, n]) => `
+        <div class="chip">
+          <strong>${n}x</strong>
+          <span>${label}</span>
+          <div class="bar"><i style="width:${Math.round((n / maxTop) * 100)}%"></i></div>
+        </div>
+      `);
 
-      top10Body.innerHTML = analysis.top10.map((item, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td><strong>${item.animal}</strong></td>
-          <td>${item.score.toFixed(2)}</td>
-          <td class="muted">${item.reason}</td>
-        </tr>
-      `).join("");
+      const lastEntries = Array.from(lastSeen.entries());
+      const cold = [...lastEntries].sort((a, b) => a[1].fecha.localeCompare(b[1].fecha)).slice(0, 8);
+      renderChips("cold-list", cold, ([label, row]) => `
+        <div class="chip">
+          <em>${row.fecha || "—"}</em>
+          <span>${label}</span>
+        </div>
+      `);
 
-      const best = analysis.triplets[0];
-      tripletaBox.innerHTML = best
-        ? `<div style="font-size:1.15rem;font-weight:700;">${best.combo.join(" · ")}</div>
-           <div class="muted" style="margin-top:4px;">Score ${best.score.toFixed(2)} — ${best.note}</div>`
-        : "Sin datos suficientes.";
+      renderChips("recent-list", lastEntries.slice(0, 8), ([label, row]) => `
+        <div class="chip">
+          <em>${row.fecha || "—"} · ${row.hora || ""}</em>
+          <span>${label}</span>
+        </div>
+      `);
 
-      tripletaAltBody.innerHTML = analysis.triplets.slice(1).map(t => `
-        <tr><td>${t.combo.join(" · ")}</td><td>${t.score.toFixed(2)}</td><td class="muted">${t.note}</td></tr>
-      `).join("");
+      renderChips("hour-list", Array.from(hours.entries()).sort((a, b) => a[0].localeCompare(b[0])).slice(0, 10), ([h, n]) => `
+        <div class="chip">
+          <strong>${n}</strong>
+          <span>${h}</span>
+        </div>
+      `);
 
-      const daysOrder = [1, 2, 3, 4, 5, 6, 0];
-      const dayNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-      let totalSamples = 0, totalRepeats = 0;
-      repeatDaysBody.innerHTML = daysOrder.map(d => {
-        const s = analysis.dayStats[d];
-        totalSamples += s.samples;
-        totalRepeats += s.repeats;
-        const pct = s.samples ? Math.round((s.repeats / s.samples) * 100) : 0;
-        return `<tr><td>${dayNames[d]}</td><td>${s.samples}</td><td>${s.repeats}</td><td>${pct}%</td></tr>`;
-      }).join("");
-      const globalPct = totalSamples ? Math.round((totalRepeats / totalSamples) * 100) : 0;
-      repeatSummary.textContent = `Tasa global en horas 5–7: ${globalPct}% (${totalRepeats}/${totalSamples}).`;
+      const pairCounts = new Map();
+      for (const nums of byDate.values()) {
+        const uniqNums = Array.from(new Set(nums)).sort();
+        for (let i = 0; i < uniqNums.length; i++) {
+          for (let j = i + 1; j < uniqNums.length; j++) {
+            const pair = `${uniqNums[i]}-${uniqNums[j]}`;
+            pairCounts.set(pair, (pairCounts.get(pair) || 0) + 1);
+          }
+        }
+      }
+      const pairs = Array.from(pairCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      renderChips("pair-list", pairs, ([pair, n]) => `
+        <div class="chip">
+          <strong>${n} días</strong>
+          <span>Par ${pair}</span>
+        </div>
+      `);
 
-      document.getElementById("attrHint").textContent = `Basado en ${analysis.last.animal}.`;
-      attrBody.innerHTML = analysis.attractions.map(a => `
-        <tr><td>${a.target}</td><td>${a.windowLabel}</td><td>${a.totalHits}</td><td>${a.avgDist} sorteos</td></tr>
-      `).join("");
+      const triples = sorted.slice(0, 3);
+      renderChips("triple-list", triples, (r) => `
+        <div class="chip">
+          <em>${r.fecha || "—"} · ${r.hora || ""}</em>
+          <span>${r.numero || "?"} · ${r.animal || "—"}</span>
+        </div>
+      `);
 
-      recentBody.innerHTML = [...analysis.sorted].reverse().slice(0, 40).map(r => `
-        <tr><td>${r.juego}</td><td>${r.fecha}</td><td>${r.hora}</td><td>${r.numero}</td><td>${r.animal}</td></tr>
-      `).join("");
+      const q = $("q").value.trim().toLowerCase();
+      const from = $("date-from").value;
+      const to = $("date-to").value;
+
+      const filtered = sorted.filter((r) => {
+        if (currentHour && r.hora !== currentHour) return false;
+        if (from && r.fecha < from) return false;
+        if (to && r.fecha > to) return false;
+        if (q) {
+          const hay = `${r.fecha} ${r.hora} ${r.numero} ${r.animal}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      $("st-filtered").textContent = filtered.length;
+      const slice = filtered.slice(0, visibleLimit);
+
+      $("feed").innerHTML = slice.map((r) => `
+        <div class="draw ${colorClass(r.numero)}">
+          <div>
+            <div class="name">${r.animal || "—"}</div>
+            <div class="meta">${r.fecha || "—"} · ${r.hora || "—"}</div>
+          </div>
+          <div class="num">${r.numero || "—"}</div>
+        </div>
+      `).join("") || `<div class="chip"><span>No hay coincidencias</span></div>`;
+
+      $("pager-info").textContent = `Mostrando ${slice.length} de ${filtered.length} registros filtrados`;
     }
 
-    document.getElementById("gameTabs").addEventListener("click", e => {
-      const btn = e.target.closest("button[data-game]");
-      if (!btn) return;
-      currentGame = btn.dataset.game;
-      document.querySelectorAll("#gameTabs button").forEach(b => b.classList.toggle("active", b === btn));
+    $("manual-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const numero = normalizeNumber($("m-numero").value, $("opt-zero").checked);
+      const animal = $("m-animal").value.trim() || LOTTO_ACTIVO[numero] || "";
+      const row = {
+        fecha: $("m-fecha").value.trim(),
+        hora: $("m-hora").value.trim(),
+        numero,
+        animal
+      };
+      mergeRows([row]);
+      saveData();
       render();
+      setMsg(`Guardado manual: ${row.fecha} ${row.hora} -> ${row.numero} ${row.animal}`);
+      $("m-numero").value = "";
+      $("m-animal").value = "";
     });
 
-    document.getElementById("btnPickFile").addEventListener("click", () => {
-      document.getElementById("jsonFile").click();
+    $("m-numero").addEventListener("input", () => {
+      const n = normalizeNumber($("m-numero").value, $("opt-zero").checked);
+      if (LOTTO_ACTIVO[n] && !$("m-animal").value) {
+        $("m-animal").value = LOTTO_ACTIVO[n];
+      }
     });
 
-    document.getElementById("jsonFile").addEventListener("change", async e => {
+    $("json-file").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      try {
-        const text = await file.text();
-        const imported = parseUploadedJSON(text);
-        const merged = new Map(records.map(r => [r.id, r]));
-        for (const r of imported) merged.set(r.id, r);
-        records = Array.from(merged.values());
-        await saveAllToDB(records);
-        document.getElementById("statusMsg").textContent =
-          `Importados ${imported.length} registros desde ${file.name}. Total local: ${records.length}.`;
-        render();
-      } catch (err) {
-        document.getElementById("statusMsg").textContent = `Error al leer JSON: ${err.message}`;
-      }
+      $("json-box").value = await file.text();
+      setMsg(`Cargado ${file.name}. Pulsa Fusionar o Reemplazar.`);
     });
 
-    document.getElementById("btnTryRepo").addEventListener("click", async () => {
-      try {
-        const res = await fetch("./data/sorteos.json", { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const imported = parseUploadedJSON(await res.text());
-        const merged = new Map(records.map(r => [r.id, r]));
-        for (const r of imported) merged.set(r.id, r);
-        records = Array.from(merged.values());
-        await saveAllToDB(records);
-        document.getElementById("statusMsg").textContent = `Cargados ${imported.length} registros desde ./data/sorteos.json.`;
-        render();
-      } catch (err) {
-        document.getElementById("statusMsg").textContent = `No se pudo leer ./data/sorteos.json (${err.message}). Usa "Seleccionar archivo .json".`;
-      }
-    });
+    $("btn-merge").addEventListener("click", () => applyImport("merge"));
+    $("btn-replace").addEventListener("click", () => applyImport("replace"));
 
-    document.getElementById("btnExport").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(sortRecords(records), null, 2)], { type: "application/json" });
+    $("btn-export-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "sorteos_limpios.json";
+      a.href = url;
+      a.download = `radar_animalitos_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      URL.revokeObjectURL(a.href);
+      URL.revokeObjectURL(url);
     });
 
-    document.getElementById("btnClear").addEventListener("click", async () => {
-      records = [];
-      await saveAllToDB([]);
-      document.getElementById("statusMsg").textContent = "Base local limpiada.";
-      render();
+    $("btn-export-csv").addEventListener("click", () => {
+      const header = "fecha,hora,numero,animal";
+      const lines = data.map((r) =>
+        [r.fecha, r.hora, r.numero, r.animal]
+          .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
+          .join(",")
+      );
+      const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `radar_animalitos_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     });
 
-    document.getElementById("chkRepeatBonus").addEventListener("change", render);
-
-    document.getElementById("manualForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const rec = normalizeRecord({
-        juego: currentGame,
-        fecha: document.getElementById("mFecha").value,
-        hora: document.getElementById("mHora").value,
-        numero: document.getElementById("mNumero").value,
-        animal: document.getElementById("mAnimal").value
-      }, currentGame);
-      if (!rec) return;
-      const merged = new Map(records.map(r => [r.id, r]));
-      merged.set(rec.id, rec);
-      records = Array.from(merged.values());
-      await saveAllToDB(records);
-      document.getElementById("statusMsg").textContent = `Guardado ${rec.fecha} ${rec.hora}h → ${rec.numero} ${rec.animal}.`;
-      render();
-    });
-
-    (async () => {
-      document.getElementById("mFecha").value = new Date().toISOString().slice(0, 10);
+    $("btn-copy-json").addEventListener("click", async () => {
       try {
-        records = await loadAllFromDB();
-        if (records.length) {
-          document.getElementById("statusMsg").textContent = `Base local cargada (${records.length} registros).`;
-        }
-      } catch (err) {
-        document.getElementById("statusMsg").textContent = `Aviso IndexedDB: ${err.message}`;
+        await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+        setMsg("JSON copiado al portapapeles.");
+      } catch {
+        setMsg("No se pudo copiar automáticamente en este navegador.", true);
       }
+    });
+
+    $("btn-sample").addEventListener("click", () => {
+      $("json-box").value = JSON.stringify([
+        { fecha: "2026-12-28", hora: "09:00 AM", numero: "04", animal: "Alacrán" },
+        { fecha: "2026-12-28", hora: "10:00 AM", numero: "10", animal: "Tigre" },
+        { fecha: "2026-12-28", hora: "11:00 AM", numero: "27", animal: "Perro" }
+      ], null, 2);
+      setMsg("Ejemplo cargado en el cuadro.");
+    });
+
+    $("btn-wipe").addEventListener("click", () => {
+      if (!confirm("¿Vaciar todo el almacenamiento local de Radar Animalitos?")) return;
+      data = [];
+      visibleLimit = PAGE_STEP;
+      saveData();
       render();
-    })();
+      setMsg("Almacenamiento vaciado.");
+    });
+
+    $("btn-reset-filters").addEventListener("click", () => {
+      $("q").value = "";
+      $("hour-filter").value = "";
+      $("date-from").value = "";
+      $("date-to").value = "";
+      visibleLimit = PAGE_STEP;
+      render();
+    });
+
+    $("btn-more").addEventListener("click", () => {
+      visibleLimit += PAGE_STEP;
+      render();
+    });
+
+    $("btn-all").addEventListener("click", () => {
+      visibleLimit = Math.max(data.length, PAGE_STEP);
+      render();
+    });
+
+    $("cloud-url").value = localStorage.getItem(CLOUD_KEY) || "";
+    $("cloud-url").addEventListener("change", (e) => {
+      localStorage.setItem(CLOUD_KEY, e.target.value.trim());
+    });
+
+    $("btn-cloud-pull").addEventListener("click", async () => {
+      const url = $("cloud-url").value.trim();
+      if (!url) return setMsg("Ingresa primero la URL de respaldo en la nube.", true);
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        $("json-box").value = text;
+        applyImport("merge");
+      } catch (err) {
+        setMsg(`Error al descargar de la nube: ${err.message}`, true);
+      }
+    });
+
+    $("btn-cloud-push").addEventListener("click", async () => {
+      const url = $("cloud-url").value.trim();
+      if (!url) return setMsg("Ingresa primero la URL de respaldo en la nube.", true);
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setMsg(`Subidos ${data.length} registros a la nube.`);
+      } catch (err) {
+        setMsg(`Error al subir a la nube: ${err.message}`, true);
+      }
+    });
+
+    ["q", "hour-filter", "date-from", "date-to"].forEach((id) => {
+      $(id).addEventListener("input", () => {
+        visibleLimit = PAGE_STEP;
+        render();
+      });
+    });
+
+    renderRefGrid();
+    render();
   </script>
 </body>
 </html>
