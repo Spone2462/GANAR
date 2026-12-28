@@ -153,7 +153,7 @@
     .msg { margin-top: 10px; font-size: 0.84rem; font-weight: 700; color: var(--accent-bright); min-height: 1.2em; }
     .msg.err { color: var(--danger); }
 
-    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
+    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
     .pick {
       background: var(--panel-2);
       border: 1px solid var(--line);
@@ -474,7 +474,7 @@
 
           <div class="grid-2">
             <div class="card">
-              <h2>Tripleta para jugar · ${t.title} <span class="sub">Ventana + cadena + día + jaula</span></h2>
+              <h2>Tripleta para jugar · ${t.title} <span class="sub">2 bases fijas + coberturas</span></h2>
               <div class="msg" id="t3ctx-${t.id}"></div>
               <div class="picks" id="t3-${t.id}"></div>
             </div>
@@ -738,24 +738,33 @@
           : `<div class="pick"><span>Sin candidatos</span></div>`;
 
         const poolForTriple = scored.filter((x) => !last3Set.has(x.lbl));
-        const triplePool = poolForTriple.length >= 9 ? poolForTriple : scored;
-        const triplets = [0, 1, 2].map((g) => triplePool.slice(g * 3, g * 3 + 3)).filter((arr) => arr.length === 3);
+        const triplePool = poolForTriple.length >= 5 ? poolForTriple : scored;
+        const baseTop = triplePool.slice(0, 3);
+        const alt1 = triplePool[3] && baseTop.length === 3 ? [baseTop[0], baseTop[1], triplePool[3]] : null;
+        const alt2 = triplePool[4] && baseTop.length === 3 ? [baseTop[0], baseTop[1], triplePool[4]] : null;
 
+        const triplets = [
+          baseTop.length === 3 ? { title: "Tripleta Principal", tag: "2 bases fijas", grp: baseTop } : null,
+          alt1 ? { title: "Cobertura A", tag: "Cambia el 3º", grp: alt1 } : null,
+          alt2 ? { title: "Cobertura B", tag: "Cambia el 3º", grp: alt2 } : null
+        ].filter(Boolean);
+
+        const basesTxt = baseTop.slice(0, 2).map((x) => x.lbl).join(" + ");
         $(`t3ctx-${t.id}`).textContent = last3.length
-          ? `Próximos ${span} sorteos (día ${targetDay || "—"}) · Base últimos 3: ${last3.map((r) => r.numero).join("-")}`
+          ? `Bases fijas: ${basesTxt || "—"} · Próximos ${span} sorteos (día ${targetDay || "—"})`
           : "Sin suficientes datos para armar tripleta.";
 
         $(`t3-${t.id}`).innerHTML = triplets.length
-          ? triplets.map((grp, idx) => {
-              const nums = grp.map((x) => x.lbl.split(" · ")[0]).join(" - ");
-              const names = grp.map((x) => x.lbl.split(" · ")[1]).join(" / ");
-              const anyCaged = grp.some((x) => x.isCaged);
-              const avgPts = (grp.reduce((s, x) => s + x.score, 0) / 3).toFixed(1);
+          ? triplets.map((trItem) => {
+              const nums = trItem.grp.map((x) => x.lbl.split(" · ")[0]).join(" - ");
+              const names = trItem.grp.map((x) => x.lbl.split(" · ")[1]).join(" / ");
+              const anyCaged = trItem.grp.some((x) => x.isCaged);
+              const avgPts = (trItem.grp.reduce((s, x) => s + x.score, 0) / 3).toFixed(1);
               return `
                 <div class="pick ${anyCaged ? "caged" : ""}">
-                  <strong>Tripleta ${idx + 1} · ${nums}</strong>
+                  <strong>${trItem.title} · ${nums}</strong>
                   <span>${names}</span>
-                  <small>Prom. ${avgPts} pts · ventana ${span} sorteos</small>
+                  <small>${trItem.tag} · Prom. ${avgPts} pts</small>
                   ${anyCaged ? `<div class="tag-cage">Incluye animal en jaula</div>` : `<small>Sin jaula (&gt;5d)</small>`}
                 </div>
               `;
