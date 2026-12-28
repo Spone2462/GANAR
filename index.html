@@ -113,8 +113,9 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     @media (max-width: 860px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
     }
 
     label { display: block; font-size: 0.78rem; color: var(--text-strong); font-weight: 700; margin-bottom: 4px; }
@@ -152,7 +153,7 @@
     .msg { margin-top: 10px; font-size: 0.84rem; font-weight: 700; color: var(--accent-bright); min-height: 1.2em; }
     .msg.err { color: var(--danger); }
 
-    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
+    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
     .pick {
       background: var(--panel-2);
       border: 1px solid var(--line);
@@ -161,11 +162,11 @@
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
     .pick.caged { border-left-color: var(--cage); opacity: 0.92; }
-    .pick strong { font-size: 1.02rem; color: var(--text-strong); }
-    .pick span { font-size: 0.88rem; color: var(--accent-bright); font-weight: 800; }
+    .pick strong { font-size: 1.04rem; color: var(--text-strong); }
+    .pick span { font-size: 0.9rem; color: var(--accent-bright); font-weight: 800; }
     .pick small { font-size: 0.74rem; color: var(--text); }
     .tag-cage {
       display: inline-block;
@@ -209,7 +210,7 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="kicker">Una pestaña por lotería · Todo separado</div>
+        <div class="kicker">Una pestaña por lotería · Tripleta para jugar</div>
         <h1>Radar Animalitos PRO</h1>
       </div>
       <div class="stats">
@@ -297,9 +298,9 @@
     let lastRemovedDups = 0;
     let data = loadInitial();
     const overrides = {
-      lotto: { prev: "", hour: "", date: "" },
-      granjita: { prev: "", hour: "", date: "" },
-      ruleta: { prev: "", hour: "", date: "" }
+      lotto: { prev: "", hour: "", date: "", span: 11 },
+      granjita: { prev: "", hour: "", date: "", span: 11 },
+      ruleta: { prev: "", hour: "", date: "", span: 11 }
     };
     let bridgeOverride = "";
 
@@ -432,7 +433,7 @@
         <section class="tab-panel ${i === 0 ? "active" : ""}" id="panel-${t.id}">
           <div class="card">
             <h2>${t.title} · Top 10 siguiente hora <span class="sub">Solo ${t.title}</span></h2>
-            <div class="grid-3">
+            <div class="grid-4">
               <div>
                 <label for="prev-${t.id}">Resultado anterior</label>
                 <select id="prev-${t.id}"></select>
@@ -445,6 +446,10 @@
                 <label for="date-${t.id}">Fecha de referencia</label>
                 <input type="date" id="date-${t.id}" value="${today}" />
               </div>
+              <div>
+                <label for="span-${t.id}">Sorteos siguientes a cubrir</label>
+                <input type="number" id="span-${t.id}" min="1" max="15" value="11" />
+              </div>
             </div>
             <div class="toolbar">
               <button class="primary" data-sync="${t.id}" type="button">Usar último sorteo (+1h)</button>
@@ -455,7 +460,7 @@
 
           <div class="grid-2">
             <div class="card">
-              <h2>Tripletas · ${t.title} <span class="sub">Últimos 3 sorteos</span></h2>
+              <h2>Tripleta para jugar · ${t.title} <span class="sub">Ventana + cadena + día + jaula</span></h2>
               <div class="msg" id="t3ctx-${t.id}"></div>
               <div class="picks" id="t3-${t.id}"></div>
             </div>
@@ -515,6 +520,10 @@
         $(`prev-${t.id}`).addEventListener("change", (e) => { overrides[t.id].prev = e.target.value; renderAll(); });
         $(`hour-${t.id}`).addEventListener("change", (e) => { overrides[t.id].hour = e.target.value; renderAll(); });
         $(`date-${t.id}`).addEventListener("change", (e) => { overrides[t.id].date = e.target.value; renderAll(); });
+        $(`span-${t.id}`).addEventListener("change", (e) => {
+          overrides[t.id].span = Math.max(1, Math.min(15, Number(e.target.value) || 11));
+          renderAll();
+        });
         $(`hq-${t.id}`).addEventListener("input", () => renderAll());
 
         $(`file-${t.id}`).addEventListener("change", async (e) => {
@@ -609,6 +618,7 @@
         const pool = byLotto[t.id];
         const desc = [...pool].reverse();
         const refDate = overrides[t.id].date || $(`date-${t.id}`).value || desc[0]?.fecha || new Date().toISOString().slice(0, 10);
+        const span = overrides[t.id].span || Number($(`span-${t.id}`).value) || 11;
         const labels = Array.from(new Set(pool.map((r) => `${r.numero} · ${r.animal}`))).sort();
         const hours = Array.from(new Set(pool.map((r) => normHourKey(r.hora)).filter(Boolean))).sort();
 
@@ -629,21 +639,29 @@
 
         const targetPrev = $(`prev-${t.id}`).value;
         const targetHr = $(`hour-${t.id}`).value;
+        const targetHrNum = hourToNum(targetHr);
         const targetDay = refDate.slice(8, 10);
 
         const lastSeen = new Map();
         const hot = new Map();
         const trans = new Map();
         const hrMap = new Map();
+        const winMap = new Map();
         const dayMap = new Map();
         let hits = 0;
 
         for (let i = 0; i < pool.length; i++) {
           const r = pool[i];
           const lbl = `${r.numero} · ${r.animal}`;
+          const rHrKey = normHourKey(r.hora);
+          const rHrNum = hourToNum(r.hora);
           hot.set(lbl, (hot.get(lbl) || 0) + 1);
           if (r.fecha) lastSeen.set(lbl, r.fecha);
-          if (normHourKey(r.hora) === targetHr) hrMap.set(lbl, (hrMap.get(lbl) || 0) + 1);
+          if (rHrKey === targetHr) hrMap.set(lbl, (hrMap.get(lbl) || 0) + 1);
+          if (targetHrNum !== null && rHrNum !== null) {
+            const diff = (rHrNum - targetHrNum + 24) % 24;
+            if (diff >= 0 && diff < span) winMap.set(lbl, (winMap.get(lbl) || 0) + 1);
+          }
           if (targetDay && r.fecha.slice(8, 10) === targetDay) dayMap.set(lbl, (dayMap.get(lbl) || 0) + 1);
           if (i < pool.length - 1 && lbl === targetPrev) {
             hits++;
@@ -652,22 +670,37 @@
           }
         }
 
+        const last3 = pool.slice(-3);
+        const last3Set = new Set(last3.map((r) => `${r.numero} · ${r.animal}`));
+        const chainMap = new Map();
+        for (let i = 0; i < pool.length - 1; i++) {
+          const cur = `${pool[i].numero} · ${pool[i].animal}`;
+          if (last3Set.has(cur)) {
+            const nxt = `${pool[i + 1].numero} · ${pool[i + 1].animal}`;
+            chainMap.set(nxt, (chainMap.get(nxt) || 0) + 1);
+          }
+        }
+
         const caged = Array.from(lastSeen.entries())
           .map(([lbl, dt]) => ({ lbl, dt, days: daysBetween(dt, refDate) }))
           .filter((x) => x.days > 5)
           .sort((a, b) => b.days - a.days);
 
-        const cands = Array.from(new Set([...trans.keys(), ...hrMap.keys()])).map((lbl) => {
+        const scored = Array.from(new Set([...hot.keys(), ...trans.keys(), ...winMap.keys()])).map((lbl) => {
           const tr = trans.get(lbl) || 0;
           const hm = hrMap.get(lbl) || 0;
+          const wm = winMap.get(lbl) || 0;
           const dm = dayMap.get(lbl) || 0;
+          const ch = chainMap.get(lbl) || 0;
+          const hmTotal = hot.get(lbl) || 0;
           const daysAgo = lastSeen.has(lbl) ? daysBetween(lastSeen.get(lbl), refDate) : 0;
           const isCaged = daysAgo > 5;
-          let score = tr * 4 + hm * 2.2 + dm * 1.4 + (hot.get(lbl) || 0) * 0.15;
-          if (isCaged) score *= 0.62;
-          return { lbl, tr, hm, dm, daysAgo, isCaged, score };
-        }).sort((a, b) => b.score - a.score).slice(0, 10);
+          let score = tr * 4.2 + hm * 2.2 + wm * 0.9 + dm * 1.6 + ch * 1.2 + hmTotal * 0.14;
+          if (isCaged) score *= 0.58;
+          return { lbl, tr, hm, wm, dm, ch, daysAgo, isCaged, score };
+        }).sort((a, b) => b.score - a.score);
 
+        const cands = scored.slice(0, 10);
         $(`ctx-${t.id}`).textContent = targetPrev
           ? `Tras "${targetPrev}" → Top 10 para hora ${targetHr} (día ${targetDay || "—"} · ${hits} secuencias).`
           : `Sin sorteos cargados en ${t.title}.`;
@@ -685,26 +718,29 @@
             `).join("")
           : `<div class="pick"><span>Sin candidatos</span></div>`;
 
-        const last3 = pool.slice(-3);
-        $(`t3ctx-${t.id}`).textContent = last3.length
-          ? "Últimos 3: " + last3.map((r) => `${r.numero} ${r.animal}`).join(" → ")
-          : "Sin suficientes datos.";
+        const poolForTriple = scored.filter((x) => !last3Set.has(x.lbl));
+        const triplePool = poolForTriple.length >= 9 ? poolForTriple : scored;
+        const triplets = [0, 1, 2].map((g) => triplePool.slice(g * 3, g * 3 + 3)).filter((arr) => arr.length === 3);
 
-        const combos = [];
-        for (let i = 0; i < last3.length; i++) {
-          const cur = `${last3[i].numero} · ${last3[i].animal}`;
-          const f = new Map();
-          for (let j = 0; j < pool.length - 1; j++) {
-            if (`${pool[j].numero} · ${pool[j].animal}` === cur) {
-              const nxt = `${pool[j + 1].numero} · ${pool[j + 1].animal}`;
-              f.set(nxt, (f.get(nxt) || 0) + 1);
-            }
-          }
-          const best = Array.from(f.entries()).sort((a, b) => b[1] - a[1])[0];
-          if (best) combos.push({ title: `Tripleta ${i + 1}`, pair: `${last3[i].numero} + ${best[0].split(" · ")[0]}`, note: `Trae a ${best[0]} (${best[1]}x)` });
-        }
-        $(`t3-${t.id}`).innerHTML = combos.length
-          ? combos.map((c) => `<div class="pick"><strong>${c.title}</strong><span>${c.pair}</span><small>${c.note}</small></div>`).join("")
+        $(`t3ctx-${t.id}`).textContent = last3.length
+          ? `Próximos ${span} sorteos (día ${targetDay || "—"}) · Base últimos 3: ${last3.map((r) => r.numero).join("-")}`
+          : "Sin suficientes datos para armar tripleta.";
+
+        $(`t3-${t.id}`).innerHTML = triplets.length
+          ? triplets.map((grp, idx) => {
+              const nums = grp.map((x) => x.lbl.split(" · ")[0]).join(" - ");
+              const names = grp.map((x) => x.lbl.split(" · ")[1]).join(" / ");
+              const anyCaged = grp.some((x) => x.isCaged);
+              const avgPts = (grp.reduce((s, x) => s + x.score, 0) / 3).toFixed(1);
+              return `
+                <div class="pick ${anyCaged ? "caged" : ""}">
+                  <strong>Tripleta ${idx + 1} · ${nums}</strong>
+                  <span>${names}</span>
+                  <small>Prom. ${avgPts} pts · ventana ${span}h</small>
+                  ${anyCaged ? `<div class="tag-cage">Incluye animal en jaula</div>` : `<small>Sin jaula (&gt;5d)</small>`}
+                </div>
+              `;
+            }).join("")
           : `<div class="pick"><span>Sin datos</span></div>`;
 
         $(`cage-${t.id}`).innerHTML = caged.length
