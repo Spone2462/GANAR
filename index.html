@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Animalitos · v4.6-PRO Azul Oscuro</title>
+  <title>Radar Animalitos · v4.7-PRO Azul Oscuro</title>
   <style>
     :root {
       --bg: #04070d;
@@ -230,8 +230,8 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="kicker">v4.6-PRO · 0 Delfín ≠ 00 Ballena · 8:00 AM – 7:00 PM</div>
-        <h1>Radar Animalitos v4.6-PRO</h1>
+        <div class="kicker">v4.7-PRO · 0 Delfín ≠ 00 Ballena · 8:00 AM – 7:00 PM</div>
+        <h1>Radar Animalitos v4.7-PRO</h1>
       </div>
       <div class="stats">
         <div class="stat">Lotto: <span id="cnt-lotto">0</span></div>
@@ -253,7 +253,7 @@
 
     <section class="tab-panel" id="panel-custom">
       <div class="card">
-        <h2>Armador manual por animalito base <span class="sub">Separado de la tripleta automática</span></h2>
+        <h2>Armador manual por animalito base <span class="sub">No altera las tripletas del sistema</span></h2>
         <div class="grid-3">
           <div>
             <label for="c-lotto">Lotería</label>
@@ -268,9 +268,10 @@
             <select id="c-base"></select>
           </div>
           <div style="display:flex;align-items:flex-end;">
-            <button class="primary" id="btn-custom-sync" type="button" style="width:100%;">Usar #1 del corte actual</button>
+            <button class="primary" id="btn-custom-sync" type="button" style="width:100%;">Copiar #1 del sistema</button>
           </div>
         </div>
+        <div class="msg" id="custom-sys-ref"></div>
         <div class="msg" id="custom-prob"></div>
         <div class="picks" id="custom-triplets"></div>
       </div>
@@ -313,7 +314,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.6-PRO";
+    const APP_VERSION = "v4.7-PRO";
     const PRIMARY_KEY = "radar_animalitos_v4_dark_orange";
     const BACKUP_KEY = "radar_animalitos_v4_backup";
     const LEGACY_KEYS = [
@@ -567,7 +568,7 @@
 
           <div class="grid-2">
             <div class="card">
-              <h2>Tripleta para jugar · ${t.title} <span class="sub">2 bases fijas + coberturas</span></h2>
+              <h2>Tripleta del sistema · ${t.title} <span class="sub">No cambia con tu selector</span></h2>
               <div class="msg" id="t3ctx-${t.id}"></div>
               <div class="picks" id="t3-${t.id}"></div>
             </div>
@@ -575,6 +576,11 @@
               <h2>En jaula (&gt; 5 días) · ${t.title}</h2>
               <div class="picks" id="cage-${t.id}"></div>
             </div>
+          </div>
+
+          <div class="card">
+            <h2>Posibilidad por animal (algoritmo + salido) · ${t.title} <span class="sub">Top 15</span></h2>
+            <div class="picks" id="prob-${t.id}"></div>
           </div>
 
           <div class="grid-2">
@@ -883,7 +889,34 @@
           return { lbl, tr, dc, hm, wm, dm, ch, daysAgo, isCaged, score };
         }).sort((a, b) => b.score - a.score);
 
-        latestModels[t.id] = { title: t.title, labels, scored, last3Set, targetDay, span };
+        const topScore = scored[0]?.score || 1;
+        const rankedProb = scored.map((x) => ({
+          ...x,
+          pct: Math.max(3, Math.min(96, Math.round(
+            (x.score / topScore) * 85 + (x.tr > 0 ? 6 : 0) + (x.hm > 0 ? 5 : 0)
+          )))
+        }));
+
+        const poolForTriple = scored.filter((x) => !last3Set.has(x.lbl));
+        const triplePool = poolForTriple.length >= 5 ? poolForTriple : scored;
+        const baseTop = triplePool.slice(0, 3);
+        const alt1 = triplePool[3] && baseTop.length === 3 ? [baseTop[0], baseTop[1], triplePool[3]] : null;
+        const alt2 = triplePool[4] && baseTop.length === 3 ? [baseTop[0], baseTop[1], triplePool[4]] : null;
+
+        const triplets = [
+          baseTop.length === 3 ? { title: "Tripleta Principal", tag: "2 bases fijas", grp: baseTop } : null,
+          alt1 ? { title: "Cobertura A", tag: "Cambia el 3º", grp: alt1 } : null,
+          alt2 ? { title: "Cobertura B", tag: "Cambia el 3º", grp: alt2 } : null
+        ].filter(Boolean);
+
+        latestModels[t.id] = {
+          title: t.title,
+          labels,
+          scored,
+          rankedProb,
+          last3Set,
+          systemTriplets: triplets
+        };
 
         const cands = scored.slice(0, 10);
         const calledBackup = scored
@@ -912,21 +945,9 @@
             `).join("")
           : `<div class="pick"><span>Sin candidatos</span></div>`;
 
-        const poolForTriple = scored.filter((x) => !last3Set.has(x.lbl));
-        const triplePool = poolForTriple.length >= 5 ? poolForTriple : scored;
-        const baseTop = triplePool.slice(0, 3);
-        const alt1 = triplePool[3] && baseTop.length === 3 ? [baseTop[0], baseTop[1], triplePool[3]] : null;
-        const alt2 = triplePool[4] && baseTop.length === 3 ? [baseTop[0], baseTop[1], triplePool[4]] : null;
-
-        const triplets = [
-          baseTop.length === 3 ? { title: "Tripleta Principal", tag: "2 bases fijas", grp: baseTop } : null,
-          alt1 ? { title: "Cobertura A", tag: "Cambia el 3º", grp: alt1 } : null,
-          alt2 ? { title: "Cobertura B", tag: "Cambia el 3º", grp: alt2 } : null
-        ].filter(Boolean);
-
         const basesTxt = baseTop.slice(0, 2).map((x) => x.lbl).join(" + ");
         $(`t3ctx-${t.id}`).textContent = last3.length
-          ? `Bases fijas: ${basesTxt || "—"} · Ventana ${span}h (día ${targetDay || "—"})`
+          ? `Bases fijas del sistema: ${basesTxt || "—"} · Ventana ${span}h (día ${targetDay || "—"})`
           : "Sin suficientes datos para armar tripleta.";
 
         $(`t3-${t.id}`).innerHTML = triplets.length
@@ -944,6 +965,17 @@
                 </div>
               `;
             }).join("")
+          : `<div class="pick"><span>Sin datos</span></div>`;
+
+        $(`prob-${t.id}`).innerHTML = rankedProb.length
+          ? rankedProb.slice(0, 15).map((p, idx) => `
+              <div class="pick ${p.isCaged ? "caged" : ""}">
+                <strong>#${idx + 1} · ${p.lbl}</strong>
+                <span>~${p.pct}% posib. · ${p.score.toFixed(1)} pts</span>
+                <small>Tras: ${p.tr} · Día: ${p.dc} · Hora: ${p.hm}</small>
+                <small>${p.isCaged ? `En jaula (${p.daysAgo}d)` : `Ausente: ${p.daysAgo}d`}</small>
+              </div>
+            `).join("")
           : `<div class="pick"><span>Sin datos</span></div>`;
 
         $(`cage-${t.id}`).innerHTML = caged.length
@@ -973,7 +1005,7 @@
 
     function renderCustomTab() {
       const lot = $("c-lotto").value || "lotto";
-      const model = latestModels[lot] || { title: "Lotto Activo", labels: [], scored: [], last3Set: new Set() };
+      const model = latestModels[lot] || { title: "Lotto Activo", labels: [], scored: [], rankedProb: [], last3Set: new Set(), systemTriplets: [] };
       const labels = model.labels || [];
       const defBase = model.scored[0]?.lbl || "";
       const chosen = customBaseOverride || $("c-base").value || defBase;
@@ -983,6 +1015,13 @@
       $("c-base").value = labels.includes(chosen) ? chosen : defBase;
       customBaseOverride = "";
 
+      const sysSummary = (model.systemTriplets || [])
+        .map((trItem) => `${trItem.title}: ${trItem.grp.map((x) => x.lbl).join(" / ")}`)
+        .join(" · ");
+      $("custom-sys-ref").textContent = sysSummary
+        ? `Referencia del sistema (${model.title}, no cambia): ${sysSummary}`
+        : `Referencia del sistema (${model.title}): sin datos.`;
+
       const baseLbl = $("c-base").value;
       if (!baseLbl || !model.scored.length) {
         $("custom-prob").textContent = "Carga sorteos para calcular la afinidad de tu base.";
@@ -990,15 +1029,11 @@
         return;
       }
 
-      const baseEntry = model.scored.find((x) => x.lbl === baseLbl) || {
-        lbl: baseLbl, score: 0, tr: 0, dc: 0, hm: 0, ch: 0, daysAgo: 0, isCaged: false
+      const baseEntry = model.rankedProb.find((x) => x.lbl === baseLbl) || {
+        lbl: baseLbl, score: 0, pct: 3, tr: 0, dc: 0, hm: 0, ch: 0, daysAgo: 0, isCaged: false
       };
-      const topScore = model.scored[0]?.score || 1;
-      const estPct = Math.max(3, Math.min(96, Math.round(
-        (baseEntry.score / topScore) * 85 + (baseEntry.tr > 0 ? 6 : 0) + (baseEntry.hm > 0 ? 5 : 0)
-      )));
 
-      $("custom-prob").textContent = `${model.title} · Posibilidad estimada de ${baseLbl}: ~${estPct}% (Tras ${baseEntry.tr} · Hora ${baseEntry.hm} · ${baseEntry.isCaged ? `Jaula ${baseEntry.daysAgo}d` : `Ausente ${baseEntry.daysAgo}d`})`;
+      $("custom-prob").textContent = `${model.title} · Tu base ${baseLbl}: ~${baseEntry.pct}% posib. (Tras ${baseEntry.tr} · Día ${baseEntry.dc} · Hora ${baseEntry.hm} · ${baseEntry.isCaged ? `Jaula ${baseEntry.daysAgo}d` : `Ausente ${baseEntry.daysAgo}d`})`;
 
       const partners = model.scored.filter((x) => x.lbl !== baseLbl && !model.last3Set.has(x.lbl));
       const pPool = partners.length >= 4 ? partners : model.scored.filter((x) => x.lbl !== baseLbl);
