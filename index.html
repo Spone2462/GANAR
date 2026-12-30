@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Animalitos · Azul Oscuro PRO</title>
+  <title>Radar Animalitos · v4.2-PRO Azul Oscuro</title>
   <style>
     :root {
       --bg: #04070d;
@@ -230,8 +230,8 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="kicker">Sorteos 8:00 AM – 7:00 PM · Azul Oscuro PRO</div>
-        <h1>Radar Animalitos PRO</h1>
+        <div class="kicker">v4.2-PRO · Sorteos 8:00 AM – 7:00 PM · Azul Oscuro</div>
+        <h1>Radar Animalitos v4.2-PRO</h1>
       </div>
       <div class="stats">
         <div class="stat">Lotto: <span id="cnt-lotto">0</span></div>
@@ -287,6 +287,7 @@
   </div>
 
   <script>
+    const APP_VERSION = "v4.2-PRO";
     const PRIMARY_KEY = "radar_animalitos_v4_dark_orange";
     const BACKUP_KEY = "radar_animalitos_v4_backup";
     const LEGACY_KEYS = [
@@ -484,7 +485,7 @@
       $("lotto-workspace").innerHTML = LOTTO_TABS.map((t, i) => `
         <section class="tab-panel ${i === 0 ? "active" : ""}" id="panel-${t.id}">
           <div class="card">
-            <h2>${t.title} · Top 10 siguiente hora <span class="sub">8:00 AM – 7:00 PM</span></h2>
+            <h2>${t.title} · Top 10 siguiente hora <span class="sub">${APP_VERSION} · 8:00 AM – 7:00 PM</span></h2>
             <div class="grid-4">
               <div>
                 <label for="prev-${t.id}">Resultado anterior</label>
@@ -818,7 +819,8 @@
           const hmTotal = hot.get(lbl) || 0;
           const daysAgo = lastSeen.has(lbl) ? daysBetween(lastSeen.get(lbl), refDate) : 0;
           const isCaged = daysAgo > 5;
-          let score = tr * 4.2 + dc * 1.8 + hm * 2.2 + wm * 0.9 + dm * 1.6 + ch * 2.8 + hmTotal * 0.14;
+          let score = tr * 4.2 + dc * 1.8 + hm * 1.6 + wm * 0.9 + dm * 1.2 + ch * 3.0 + hmTotal * 0.06;
+          if (daysAgo <= 1) score *= 0.72;
           if (isCaged) score *= (ch >= 2 || dc >= 3) ? 0.82 : 0.58;
           return { lbl, tr, dc, hm, wm, dm, ch, daysAgo, isCaged, score };
         }).sort((a, b) => b.score - a.score);
@@ -833,8 +835,8 @@
 
         const modeTxt = overrides[t.id].lockedHour ? "manual" : "auto (+1h)";
         $(`ctx-${t.id}`).textContent = targetPrev
-          ? `Tras "${targetPrev}" → Top 10 para ${targetHrLabel} (${modeTxt} · día ${targetDay || "—"} · ${hits} secuencias).`
-          : `Sin sorteos cargados en ${t.title}.`;
+          ? `[${APP_VERSION}] Tras "${targetPrev}" → Top 10 para ${targetHrLabel} (${modeTxt} · día ${targetDay || "—"} · ${hits} secuencias).`
+          : `[${APP_VERSION}] Sin sorteos cargados en ${t.title}.`;
 
         const maxS = cands[0]?.score || 1;
         $(`top10-${t.id}`).innerHTML = cands.length
