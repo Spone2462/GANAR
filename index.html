@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Animalitos · v4.2-PRO Azul Oscuro</title>
+  <title>Radar Animalitos · v4.3-PRO Azul Oscuro</title>
   <style>
     :root {
       --bg: #04070d;
@@ -230,8 +230,8 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="kicker">v4.2-PRO · Sorteos 8:00 AM – 7:00 PM · Azul Oscuro</div>
-        <h1>Radar Animalitos v4.2-PRO</h1>
+        <div class="kicker">v4.3-PRO · Sorteos 8:00 AM – 7:00 PM · Azul Oscuro</div>
+        <h1>Radar Animalitos v4.3-PRO</h1>
       </div>
       <div class="stats">
         <div class="stat">Lotto: <span id="cnt-lotto">0</span></div>
@@ -287,7 +287,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.2-PRO";
+    const APP_VERSION = "v4.3-PRO";
     const PRIMARY_KEY = "radar_animalitos_v4_dark_orange";
     const BACKUP_KEY = "radar_animalitos_v4_backup";
     const LEGACY_KEYS = [
@@ -305,7 +305,7 @@
     const DRAW_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 
     const CATALOGO = {
-      "00": "Ballena", "0": "Ballena", "01": "Carnero", "02": "Toro", "03": "Ciempiés",
+      "0": "Delfín", "00": "Ballena", "01": "Carnero", "02": "Toro", "03": "Ciempiés",
       "04": "Alacrán", "05": "León", "06": "Rana", "07": "Perico", "08": "Ratón",
       "09": "Águila", "10": "Tigre", "11": "Gato", "12": "Caballo", "13": "Mono",
       "14": "Paloma", "15": "Zorro", "16": "Oso", "17": "Pavo", "18": "Burro",
@@ -338,14 +338,16 @@
     function normNum(n) {
       const s = String(n ?? "").trim();
       if (!s) return "";
-      if (s === "0" || s === "00") return "00";
+      if (s === "00") return "00";
+      if (s === "0") return "0";
       if (/^\d$/.test(s)) return "0" + s;
       return s;
     }
 
     function canonLbl(r) {
       const num = normNum(r?.numero);
-      const name = CATALOGO[num] || String(r?.animal || "").trim();
+      const rawName = String(r?.animal || "").trim();
+      const name = (num === "0" && rawName) ? rawName : (CATALOGO[num] || rawName);
       return `${num} · ${name}`;
     }
 
@@ -548,7 +550,7 @@
                 </div>
                 <div>
                   <label for="mn-${t.id}">Número</label>
-                  <input type="text" id="mn-${t.id}" placeholder="00 - 36" autocomplete="off" required />
+                  <input type="text" id="mn-${t.id}" placeholder="0, 00 - 36" autocomplete="off" required />
                 </div>
                 <div>
                   <label for="ma-${t.id}">Animal</label>
