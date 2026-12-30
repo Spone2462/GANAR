@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Animalitos · v4.4-PRO Azul Oscuro</title>
+  <title>Radar Animalitos · v4.5-PRO Azul Oscuro</title>
   <style>
     :root {
       --bg: #04070d;
@@ -230,8 +230,8 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="kicker">v4.4-PRO · 0 Delfín ≠ 00 Ballena · 8:00 AM – 7:00 PM</div>
-        <h1>Radar Animalitos v4.4-PRO</h1>
+        <div class="kicker">v4.5-PRO · 0 Delfín ≠ 00 Ballena · 8:00 AM – 7:00 PM</div>
+        <h1>Radar Animalitos v4.5-PRO</h1>
       </div>
       <div class="stats">
         <div class="stat">Lotto: <span id="cnt-lotto">0</span></div>
@@ -287,7 +287,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.4-PRO";
+    const APP_VERSION = "v4.5-PRO";
     const PRIMARY_KEY = "radar_animalitos_v4_dark_orange";
     const BACKUP_KEY = "radar_animalitos_v4_backup";
     const LEGACY_KEYS = [
@@ -539,8 +539,17 @@
 
           <div class="grid-2">
             <div class="card">
-              <h2>Tripleta para jugar · ${t.title} <span class="sub">2 bases fijas + coberturas</span></h2>
+              <h2>Tripleta para jugar · ${t.title} <span class="sub">Base elegida + coberturas</span></h2>
               <div class="msg" id="t3ctx-${t.id}"></div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <div>
+                  <label for="t3pick-${t.id}">Tu animalito base para tripleta</label>
+                  <select id="t3pick-${t.id}"></select>
+                </div>
+                <div style="display:flex;align-items:flex-end;">
+                  <div class="msg" id="t3prob-${t.id}" style="margin:0;"></div>
+                </div>
+              </div>
               <div class="picks" id="t3-${t.id}"></div>
             </div>
             <div class="card">
@@ -607,6 +616,7 @@
           overrides[t.id].span = Math.max(1, Math.min(12, Number(e.target.value) || 11));
           renderAll();
         });
+        $(`t3pick-${t.id}`).addEventListener("change", () => renderAll());
         $(`hq-${t.id}`).addEventListener("input", () => renderAll());
 
         $(`file-${t.id}`).addEventListener("change", async (e) => {
@@ -888,15 +898,44 @@
         const alt1 = triplePool[3] && baseTop.length === 3 ? [baseTop[0], baseTop[1], triplePool[3]] : null;
         const alt2 = triplePool[4] && baseTop.length === 3 ? [baseTop[0], baseTop[1], triplePool[4]] : null;
 
-        const triplets = [
+        const defaultTriplets = [
           baseTop.length === 3 ? { title: "Tripleta Principal", tag: "2 bases fijas", grp: baseTop } : null,
           alt1 ? { title: "Cobertura A", tag: "Cambia el 3º", grp: alt1 } : null,
           alt2 ? { title: "Cobertura B", tag: "Cambia el 3º", grp: alt2 } : null
         ].filter(Boolean);
 
+        const pickSelect = $(`t3pick-${t.id}`);
+        const prevPickVal = pickSelect.value;
+        const defaultPick = baseTop[0]?.lbl || scored[0]?.lbl || "";
+        pickSelect.innerHTML = labels.length
+          ? labels.map((l) => `<option value="${l}">${l}</option>`).join("")
+          : `<option value="">Sin datos</option>`;
+        pickSelect.value = labels.includes(prevPickVal) ? prevPickVal : defaultPick;
+
+        const chosenLbl = pickSelect.value;
+        const chosenEntry = scored.find((x) => x.lbl === chosenLbl) || {
+          lbl: chosenLbl, score: 0, tr: 0, dc: 0, hm: 0, ch: 0, daysAgo: 0, isCaged: false
+        };
+        const topScore = scored[0]?.score || 1;
+        const estPct = chosenLbl
+          ? Math.max(3, Math.min(96, Math.round((chosenEntry.score / topScore) * 85 + (chosenEntry.tr > 0 ? 6 : 0) + (chosenEntry.hm > 0 ? 5 : 0))))
+          : 0;
+
+        $(`t3prob-${t.id}`).textContent = chosenLbl
+          ? `Posibilidad estimada de ${chosenLbl}: ~${estPct}% (Tras ${chosenEntry.tr} · Hora ${chosenEntry.hm} · ${chosenEntry.isCaged ? `Jaula ${chosenEntry.daysAgo}d` : `Ausente ${chosenEntry.daysAgo}d`})`
+          : "";
+
+        const partners = scored.filter((x) => x.lbl !== chosenLbl && !last3Set.has(x.lbl));
+        const pPool = partners.length >= 4 ? partners : scored.filter((x) => x.lbl !== chosenLbl);
+        const triplets = (chosenLbl && pPool.length >= 2) ? [
+          { title: "Con tu base (Principal)", tag: "Afinidad alta", grp: [chosenEntry, ...pPool.slice(0, 2)] },
+          pPool.length >= 3 ? { title: "Con tu base (Cob. A)", tag: "Rota el 3º", grp: [chosenEntry, pPool[0], pPool[2]] } : null,
+          pPool.length >= 4 ? { title: "Con tu base (Cob. B)", tag: "Rota el 2º/3º", grp: [chosenEntry, pPool[1], pPool[3]] } : null
+        ].filter(Boolean) : defaultTriplets;
+
         const basesTxt = baseTop.slice(0, 2).map((x) => x.lbl).join(" + ");
         $(`t3ctx-${t.id}`).textContent = last3.length
-          ? `Bases fijas: ${basesTxt || "—"} · Próximos ${span} sorteos (día ${targetDay || "—"})`
+          ? `Bases auto: ${basesTxt || "—"} · Próximos ${span} sorteos (día ${targetDay || "—"})`
           : "Sin suficientes datos para armar tripleta.";
 
         $(`t3-${t.id}`).innerHTML = triplets.length
