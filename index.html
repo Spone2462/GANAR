@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Animalitos · v4.5-PRO Azul Oscuro</title>
+  <title>Radar Animalitos · v4.6-PRO Azul Oscuro</title>
   <style>
     :root {
       --bg: #04070d;
@@ -65,11 +65,11 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
-    @media (max-width: 740px) {
+    @media (max-width: 860px) {
       .tabs { grid-template-columns: repeat(2, 1fr); }
     }
     .tab-btn {
@@ -79,7 +79,7 @@
       border-radius: 12px;
       padding: 12px 10px;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -230,8 +230,8 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="kicker">v4.5-PRO · 0 Delfín ≠ 00 Ballena · 8:00 AM – 7:00 PM</div>
-        <h1>Radar Animalitos v4.5-PRO</h1>
+        <div class="kicker">v4.6-PRO · 0 Delfín ≠ 00 Ballena · 8:00 AM – 7:00 PM</div>
+        <h1>Radar Animalitos v4.6-PRO</h1>
       </div>
       <div class="stats">
         <div class="stat">Lotto: <span id="cnt-lotto">0</span></div>
@@ -245,10 +245,36 @@
       <button class="tab-btn active" data-lotto="lotto" type="button">Lotto Activo</button>
       <button class="tab-btn" data-lotto="granjita" type="button">La Granjita</button>
       <button class="tab-btn" data-lotto="ruleta" type="button">Ruleta Activa</button>
+      <button class="tab-btn" data-lotto="custom" type="button">Armador Base</button>
       <button class="tab-btn" data-lotto="bridge" type="button">Cruce & Respaldo</button>
     </nav>
 
     <main id="lotto-workspace"></main>
+
+    <section class="tab-panel" id="panel-custom">
+      <div class="card">
+        <h2>Armador manual por animalito base <span class="sub">Separado de la tripleta automática</span></h2>
+        <div class="grid-3">
+          <div>
+            <label for="c-lotto">Lotería</label>
+            <select id="c-lotto">
+              <option value="lotto">Lotto Activo</option>
+              <option value="granjita">La Granjita</option>
+              <option value="ruleta">Ruleta Activa</option>
+            </select>
+          </div>
+          <div>
+            <label for="c-base">Tu animalito base</label>
+            <select id="c-base"></select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button class="primary" id="btn-custom-sync" type="button" style="width:100%;">Usar #1 del corte actual</button>
+          </div>
+        </div>
+        <div class="msg" id="custom-prob"></div>
+        <div class="picks" id="custom-triplets"></div>
+      </div>
+    </section>
 
     <section class="tab-panel" id="panel-bridge">
       <div class="card">
@@ -287,7 +313,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.5-PRO";
+    const APP_VERSION = "v4.6-PRO";
     const PRIMARY_KEY = "radar_animalitos_v4_dark_orange";
     const BACKUP_KEY = "radar_animalitos_v4_backup";
     const LEGACY_KEYS = [
@@ -321,12 +347,14 @@
     let lastFixedZeroZero = 0;
     let data = loadInitial();
     const overrides = {
-      lotto: { prev: "", hour: "", date: "", span: 11, lockedHour: false },
-      granjita: { prev: "", hour: "", date: "", span: 11, lockedHour: false },
-      ruleta: { prev: "", hour: "", date: "", span: 11, lockedHour: false }
+      lotto: { prev: "", hour: "", date: "", span: 3, lockedHour: false },
+      granjita: { prev: "", hour: "", date: "", span: 3, lockedHour: false },
+      ruleta: { prev: "", hour: "", date: "", span: 3, lockedHour: false }
     };
     const manualAnimalTouched = { lotto: false, granjita: false, ruleta: false };
     let bridgeOverride = "";
+    let customBaseOverride = "";
+    const latestModels = {};
 
     function normLotto(raw) {
       const s = String(raw ?? "").trim().toLowerCase();
@@ -526,8 +554,8 @@
                 <input type="date" id="date-${t.id}" value="${today}" />
               </div>
               <div>
-                <label for="span-${t.id}">Sorteos siguientes a cubrir</label>
-                <input type="number" id="span-${t.id}" min="1" max="12" value="11" />
+                <label for="span-${t.id}">Ventana de horas (1–11)</label>
+                <input type="number" id="span-${t.id}" min="1" max="11" value="3" />
               </div>
             </div>
             <div class="toolbar">
@@ -539,17 +567,8 @@
 
           <div class="grid-2">
             <div class="card">
-              <h2>Tripleta para jugar · ${t.title} <span class="sub">Base elegida + coberturas</span></h2>
+              <h2>Tripleta para jugar · ${t.title} <span class="sub">2 bases fijas + coberturas</span></h2>
               <div class="msg" id="t3ctx-${t.id}"></div>
-              <div class="grid-2" style="margin-bottom:10px;">
-                <div>
-                  <label for="t3pick-${t.id}">Tu animalito base para tripleta</label>
-                  <select id="t3pick-${t.id}"></select>
-                </div>
-                <div style="display:flex;align-items:flex-end;">
-                  <div class="msg" id="t3prob-${t.id}" style="margin:0;"></div>
-                </div>
-              </div>
               <div class="picks" id="t3-${t.id}"></div>
             </div>
             <div class="card">
@@ -613,10 +632,9 @@
         });
         $(`date-${t.id}`).addEventListener("change", (e) => { overrides[t.id].date = e.target.value; renderAll(); });
         $(`span-${t.id}`).addEventListener("change", (e) => {
-          overrides[t.id].span = Math.max(1, Math.min(12, Number(e.target.value) || 11));
+          overrides[t.id].span = Math.max(1, Math.min(11, Number(e.target.value) || 3));
           renderAll();
         });
-        $(`t3pick-${t.id}`).addEventListener("change", () => renderAll());
         $(`hq-${t.id}`).addEventListener("input", () => renderAll());
 
         $(`file-${t.id}`).addEventListener("change", async (e) => {
@@ -754,7 +772,7 @@
         if (lastRow?.fecha && !overrides[t.id].date) {
           $(`date-${t.id}`).value = lastRow.fecha;
         }
-        const span = overrides[t.id].span || Number($(`span-${t.id}`).value) || 11;
+        const span = overrides[t.id].span || Number($(`span-${t.id}`).value) || 3;
         const labels = Array.from(new Set(pool.map((r) => canonLbl(r)))).sort();
 
         const defPrev = lastRow ? canonLbl(lastRow) : "";
@@ -865,6 +883,8 @@
           return { lbl, tr, dc, hm, wm, dm, ch, daysAgo, isCaged, score };
         }).sort((a, b) => b.score - a.score);
 
+        latestModels[t.id] = { title: t.title, labels, scored, last3Set, targetDay, span };
+
         const cands = scored.slice(0, 10);
         const calledBackup = scored
           .slice(10, 14)
@@ -898,44 +918,15 @@
         const alt1 = triplePool[3] && baseTop.length === 3 ? [baseTop[0], baseTop[1], triplePool[3]] : null;
         const alt2 = triplePool[4] && baseTop.length === 3 ? [baseTop[0], baseTop[1], triplePool[4]] : null;
 
-        const defaultTriplets = [
+        const triplets = [
           baseTop.length === 3 ? { title: "Tripleta Principal", tag: "2 bases fijas", grp: baseTop } : null,
           alt1 ? { title: "Cobertura A", tag: "Cambia el 3º", grp: alt1 } : null,
           alt2 ? { title: "Cobertura B", tag: "Cambia el 3º", grp: alt2 } : null
         ].filter(Boolean);
 
-        const pickSelect = $(`t3pick-${t.id}`);
-        const prevPickVal = pickSelect.value;
-        const defaultPick = baseTop[0]?.lbl || scored[0]?.lbl || "";
-        pickSelect.innerHTML = labels.length
-          ? labels.map((l) => `<option value="${l}">${l}</option>`).join("")
-          : `<option value="">Sin datos</option>`;
-        pickSelect.value = labels.includes(prevPickVal) ? prevPickVal : defaultPick;
-
-        const chosenLbl = pickSelect.value;
-        const chosenEntry = scored.find((x) => x.lbl === chosenLbl) || {
-          lbl: chosenLbl, score: 0, tr: 0, dc: 0, hm: 0, ch: 0, daysAgo: 0, isCaged: false
-        };
-        const topScore = scored[0]?.score || 1;
-        const estPct = chosenLbl
-          ? Math.max(3, Math.min(96, Math.round((chosenEntry.score / topScore) * 85 + (chosenEntry.tr > 0 ? 6 : 0) + (chosenEntry.hm > 0 ? 5 : 0))))
-          : 0;
-
-        $(`t3prob-${t.id}`).textContent = chosenLbl
-          ? `Posibilidad estimada de ${chosenLbl}: ~${estPct}% (Tras ${chosenEntry.tr} · Hora ${chosenEntry.hm} · ${chosenEntry.isCaged ? `Jaula ${chosenEntry.daysAgo}d` : `Ausente ${chosenEntry.daysAgo}d`})`
-          : "";
-
-        const partners = scored.filter((x) => x.lbl !== chosenLbl && !last3Set.has(x.lbl));
-        const pPool = partners.length >= 4 ? partners : scored.filter((x) => x.lbl !== chosenLbl);
-        const triplets = (chosenLbl && pPool.length >= 2) ? [
-          { title: "Con tu base (Principal)", tag: "Afinidad alta", grp: [chosenEntry, ...pPool.slice(0, 2)] },
-          pPool.length >= 3 ? { title: "Con tu base (Cob. A)", tag: "Rota el 3º", grp: [chosenEntry, pPool[0], pPool[2]] } : null,
-          pPool.length >= 4 ? { title: "Con tu base (Cob. B)", tag: "Rota el 2º/3º", grp: [chosenEntry, pPool[1], pPool[3]] } : null
-        ].filter(Boolean) : defaultTriplets;
-
         const basesTxt = baseTop.slice(0, 2).map((x) => x.lbl).join(" + ");
         $(`t3ctx-${t.id}`).textContent = last3.length
-          ? `Bases auto: ${basesTxt || "—"} · Próximos ${span} sorteos (día ${targetDay || "—"})`
+          ? `Bases fijas: ${basesTxt || "—"} · Ventana ${span}h (día ${targetDay || "—"})`
           : "Sin suficientes datos para armar tripleta.";
 
         $(`t3-${t.id}`).innerHTML = triplets.length
@@ -976,7 +967,64 @@
         }).join("") || `<div class="pick"><span>Sin historial</span></div>`;
       }
 
+      renderCustomTab();
       renderBridge(byLotto.granjita, byLotto.lotto);
+    }
+
+    function renderCustomTab() {
+      const lot = $("c-lotto").value || "lotto";
+      const model = latestModels[lot] || { title: "Lotto Activo", labels: [], scored: [], last3Set: new Set() };
+      const labels = model.labels || [];
+      const defBase = model.scored[0]?.lbl || "";
+      const chosen = customBaseOverride || $("c-base").value || defBase;
+      $("c-base").innerHTML = labels.length
+        ? labels.map((l) => `<option value="${l}">${l}</option>`).join("")
+        : `<option value="">Sin datos</option>`;
+      $("c-base").value = labels.includes(chosen) ? chosen : defBase;
+      customBaseOverride = "";
+
+      const baseLbl = $("c-base").value;
+      if (!baseLbl || !model.scored.length) {
+        $("custom-prob").textContent = "Carga sorteos para calcular la afinidad de tu base.";
+        $("custom-triplets").innerHTML = `<div class="pick"><span>Sin datos</span></div>`;
+        return;
+      }
+
+      const baseEntry = model.scored.find((x) => x.lbl === baseLbl) || {
+        lbl: baseLbl, score: 0, tr: 0, dc: 0, hm: 0, ch: 0, daysAgo: 0, isCaged: false
+      };
+      const topScore = model.scored[0]?.score || 1;
+      const estPct = Math.max(3, Math.min(96, Math.round(
+        (baseEntry.score / topScore) * 85 + (baseEntry.tr > 0 ? 6 : 0) + (baseEntry.hm > 0 ? 5 : 0)
+      )));
+
+      $("custom-prob").textContent = `${model.title} · Posibilidad estimada de ${baseLbl}: ~${estPct}% (Tras ${baseEntry.tr} · Hora ${baseEntry.hm} · ${baseEntry.isCaged ? `Jaula ${baseEntry.daysAgo}d` : `Ausente ${baseEntry.daysAgo}d`})`;
+
+      const partners = model.scored.filter((x) => x.lbl !== baseLbl && !model.last3Set.has(x.lbl));
+      const pPool = partners.length >= 4 ? partners : model.scored.filter((x) => x.lbl !== baseLbl);
+
+      const combos = [
+        pPool.length >= 2 ? { title: "Tripleta Base A", tag: "2 mejores compañeros", grp: [baseEntry, pPool[0], pPool[1]] } : null,
+        pPool.length >= 3 ? { title: "Tripleta Base B", tag: "Rota el 3º", grp: [baseEntry, pPool[0], pPool[2]] } : null,
+        pPool.length >= 4 ? { title: "Tripleta Base C", tag: "Rota el 2º/3º", grp: [baseEntry, pPool[1], pPool[3]] } : null
+      ].filter(Boolean);
+
+      $("custom-triplets").innerHTML = combos.length
+        ? combos.map((item) => {
+            const nums = item.grp.map((x) => x.lbl.split(" · ")[0]).join(" - ");
+            const names = item.grp.map((x) => x.lbl.split(" · ")[1]).join(" / ");
+            const anyCaged = item.grp.some((x) => x.isCaged);
+            const avgPts = (item.grp.reduce((s, x) => s + x.score, 0) / 3).toFixed(1);
+            return `
+              <div class="pick ${anyCaged ? "caged" : ""}">
+                <strong>${item.title} · ${nums}</strong>
+                <span>${names}</span>
+                <small>${item.tag} · Prom. ${avgPts} pts</small>
+                ${anyCaged ? `<div class="tag-cage">Incluye animal en jaula</div>` : `<small>Sin jaula (&gt;5d)</small>`}
+              </div>
+            `;
+          }).join("")
+        : `<div class="pick"><span>Sin suficientes compañeros</span></div>`;
     }
 
     function renderBridge(granjita, lotto) {
@@ -1048,6 +1096,15 @@
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
         $(`panel-${activeTab}`).classList.add("active");
       });
+    });
+
+    $("c-lotto").addEventListener("change", () => renderCustomTab());
+    $("c-base").addEventListener("change", () => renderCustomTab());
+    $("btn-custom-sync").addEventListener("click", () => {
+      const lot = $("c-lotto").value || "lotto";
+      const top = latestModels[lot]?.scored?.[0]?.lbl;
+      if (top) customBaseOverride = top;
+      renderCustomTab();
     });
 
     $("b-granjita").addEventListener("change", () => renderAll());
