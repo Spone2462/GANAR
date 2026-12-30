@@ -187,6 +187,18 @@
       padding: 2px 7px;
       width: fit-content;
     }
+    .tag-rescue {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 999px;
+      padding: 2px 7px;
+      width: fit-content;
+    }
     .bar { height: 5px; background: #050c18; border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .bar > i { display: block; height: 100%; background: var(--accent-bright); }
 
@@ -616,7 +628,6 @@
           manualAnimalTouched[t.id] = false;
           const nextKey = nextDrawHourKey(hrKey);
           $(`mh-${t.id}`).value = nextKey;
-          // No pisar overrides[t.id].hour para que el pronóstico no salte mientras cargas manual
           $(`msg-${t.id}`).classList.remove("err");
           $(`msg-${t.id}`).textContent = `Guardado en ${t.title}: ${row.numero} ${row.animal} (${row.hora}). Manual siguiente: ${formatDrawHour(nextKey)}.`;
           renderAll();
@@ -768,13 +779,38 @@
           }
         }
 
+        const byDatePool = new Map();
+        for (const r of pool) {
+          if (!r.fecha) continue;
+          if (!byDatePool.has(r.fecha)) byDatePool.set(r.fecha, []);
+          byDatePool.get(r.fecha).push(r);
+        }
+
+        const dayCallMap = new Map();
+        for (const [, dayRows] of byDatePool.entries()) {
+          for (let i = 0; i < dayRows.length; i++) {
+            const srcLbl = canonLbl(dayRows[i]);
+            if (srcLbl !== targetPrev) continue;
+            for (let j = i + 1; j < dayRows.length; j++) {
+              const dstLbl = canonLbl(dayRows[j]);
+              dayCallMap.set(dstLbl, (dayCallMap.get(dstLbl) || 0) + 1);
+            }
+          }
+        }
+
         const caged = Array.from(lastSeen.entries())
           .map(([lbl, dt]) => ({ lbl, dt, days: daysBetween(dt, refDate) }))
           .filter((x) => x.days > 5)
           .sort((a, b) => b.days - a.days);
 
-        const scored = Array.from(new Set([...hot.keys(), ...trans.keys(), ...winMap.keys()])).map((lbl) => {
+        const scored = Array.from(new Set([
+          ...hot.keys(),
+          ...trans.keys(),
+          ...winMap.keys(),
+          ...dayCallMap.keys()
+        ])).map((lbl) => {
           const tr = trans.get(lbl) || 0;
+          const dc = dayCallMap.get(lbl) || 0;
           const hm = hrMap.get(lbl) || 0;
           const wm = winMap.get(lbl) || 0;
           const dm = dayMap.get(lbl) || 0;
@@ -782,12 +818,19 @@
           const hmTotal = hot.get(lbl) || 0;
           const daysAgo = lastSeen.has(lbl) ? daysBetween(lastSeen.get(lbl), refDate) : 0;
           const isCaged = daysAgo > 5;
-          let score = tr * 4.2 + hm * 2.2 + wm * 0.9 + dm * 1.6 + ch * 1.2 + hmTotal * 0.14;
-          if (isCaged) score *= 0.58;
-          return { lbl, tr, hm, wm, dm, ch, daysAgo, isCaged, score };
+          let score = tr * 4.2 + dc * 1.8 + hm * 2.2 + wm * 0.9 + dm * 1.6 + ch * 2.8 + hmTotal * 0.14;
+          if (isCaged) score *= (ch >= 2 || dc >= 3) ? 0.82 : 0.58;
+          return { lbl, tr, dc, hm, wm, dm, ch, daysAgo, isCaged, score };
         }).sort((a, b) => b.score - a.score);
 
         const cands = scored.slice(0, 10);
+        const calledBackup = scored
+          .slice(10, 14)
+          .find((x) => (x.ch >= 2 || x.dc >= 3) && !last3Set.has(x.lbl) && !cands.some((c) => c.lbl === x.lbl));
+        if (calledBackup && cands.length === 10) {
+          cands[9] = { ...calledBackup, rescuedByCall: true };
+        }
+
         const modeTxt = overrides[t.id].lockedHour ? "manual" : "auto (+1h)";
         $(`ctx-${t.id}`).textContent = targetPrev
           ? `Tras "${targetPrev}" → Top 10 para ${targetHrLabel} (${modeTxt} · día ${targetDay || "—"} · ${hits} secuencias).`
@@ -799,7 +842,8 @@
               <div class="pick ${c.isCaged ? "caged" : ""}">
                 <strong>#${idx + 1} · ${c.lbl}</strong>
                 <span>Pts ${c.score.toFixed(1)}</span>
-                <small>Tras: ${c.tr} · Hora: ${c.hm} · Día: ${c.dm}</small>
+                <small>Tras: ${c.tr} · Día: ${c.dc} · Hora: ${c.hm}</small>
+                ${c.rescuedByCall ? `<div class="tag-rescue">Rescate por llamada</div>` : ""}
                 ${c.isCaged ? `<div class="tag-cage">En jaula (${c.daysAgo}d)</div>` : `<small>Ausente: ${c.daysAgo}d</small>`}
                 <div class="bar"><i style="width:${Math.round((c.score / maxS) * 100)}%"></i></div>
               </div>
