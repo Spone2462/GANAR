@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Animalitos · v4.3-PRO Azul Oscuro</title>
+  <title>Radar Animalitos · v4.4-PRO Azul Oscuro</title>
   <style>
     :root {
       --bg: #04070d;
@@ -230,8 +230,8 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="kicker">v4.3-PRO · Sorteos 8:00 AM – 7:00 PM · Azul Oscuro</div>
-        <h1>Radar Animalitos v4.3-PRO</h1>
+        <div class="kicker">v4.4-PRO · 0 Delfín ≠ 00 Ballena · 8:00 AM – 7:00 PM</div>
+        <h1>Radar Animalitos v4.4-PRO</h1>
       </div>
       <div class="stats">
         <div class="stat">Lotto: <span id="cnt-lotto">0</span></div>
@@ -276,7 +276,7 @@
       <div class="card">
         <h2>Respaldo global & limpieza <span class="sub">Sin borrar tus sorteos</span></h2>
         <div class="toolbar">
-          <button class="primary" id="btn-dedup-all" type="button">Limpiar duplicados (1 por fecha/hora)</button>
+          <button class="primary" id="btn-dedup-all" type="button">Limpiar duplicados & separar 0/00</button>
           <button id="btn-restore-all" type="button">Restaurar respaldo</button>
           <button id="btn-export-all" type="button">Exportar todo JSON</button>
           <button class="danger" id="btn-wipe-all" type="button">Vaciar todo</button>
@@ -287,7 +287,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.3-PRO";
+    const APP_VERSION = "v4.4-PRO";
     const PRIMARY_KEY = "radar_animalitos_v4_dark_orange";
     const BACKUP_KEY = "radar_animalitos_v4_backup";
     const LEGACY_KEYS = [
@@ -318,6 +318,7 @@
     const $ = (id) => document.getElementById(id);
     let activeTab = "lotto";
     let lastRemovedDups = 0;
+    let lastFixedZeroZero = 0;
     let data = loadInitial();
     const overrides = {
       lotto: { prev: "", hour: "", date: "", span: 11, lockedHour: false },
@@ -344,11 +345,26 @@
       return s;
     }
 
+    function sanitizeZeroPair(numero, animal) {
+      let num = normNum(numero);
+      const nameLow = String(animal || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      let changed = false;
+
+      if (num === "00" && nameLow.includes("delfin")) {
+        num = "0";
+        changed = true;
+      } else if (num === "0" && nameLow.includes("ballena")) {
+        num = "00";
+        changed = true;
+      }
+
+      const canonicalName = CATALOGO[num] || String(animal || "").trim();
+      return { numero: num, animal: canonicalName, changed };
+    }
+
     function canonLbl(r) {
-      const num = normNum(r?.numero);
-      const rawName = String(r?.animal || "").trim();
-      const name = (num === "0" && rawName) ? rawName : (CATALOGO[num] || rawName);
-      return `${num} · ${name}`;
+      const clean = sanitizeZeroPair(r?.numero, r?.animal);
+      return `${clean.numero} · ${clean.animal}`;
     }
 
     function hourToNum(h) {
@@ -396,8 +412,16 @@
     function dedupBySlot(rows) {
       const map = new Map();
       let removed = 0;
+      let fixedZero = 0;
       for (const raw of rows) {
-        const r = { ...raw, loteria: normLotto(raw?.loteria) };
+        const pair = sanitizeZeroPair(raw?.numero, raw?.animal);
+        if (pair.changed) fixedZero++;
+        const r = {
+          ...raw,
+          loteria: normLotto(raw?.loteria),
+          numero: pair.numero,
+          animal: pair.animal
+        };
         const k = slotKey(r);
         if (!map.has(k)) {
           map.set(k, r);
@@ -409,7 +433,7 @@
           }
         }
       }
-      return { rows: Array.from(map.values()), removed };
+      return { rows: Array.from(map.values()), removed, fixedZero };
     }
 
     function loadInitial() {
@@ -422,6 +446,7 @@
       }
       const res = dedupBySlot(combined);
       lastRemovedDups = res.removed;
+      lastFixedZeroZero = res.fixedZero;
       if (res.rows.length) localStorage.setItem(PRIMARY_KEY, JSON.stringify(res.rows));
       return res.rows;
     }
@@ -465,14 +490,13 @@
       const list = Array.isArray(parsed) ? parsed : (parsed.registros || parsed.data || parsed.sorteos);
       if (!Array.isArray(list)) throw new Error("El JSON debe ser un arreglo [...]");
       return list.map((r) => {
-        const numero = normNum(r?.numero);
-        const animal = String(r?.animal ?? "").trim() || CATALOGO[numero] || "";
+        const pair = sanitizeZeroPair(r?.numero, r?.animal);
         return {
           loteria: r?.loteria ? normLotto(r.loteria) : forcedLotto,
           fecha: String(r?.fecha ?? "").trim(),
           hora: r?.hora ?? "",
-          numero,
-          animal
+          numero: pair.numero,
+          animal: pair.animal
         };
       }).filter((x) => x.fecha || x.numero || x.animal);
     }
@@ -528,7 +552,7 @@
           <div class="grid-2">
             <div class="card">
               <h2>Cargar JSON · ${t.title}</h2>
-              <textarea id="json-${t.id}" placeholder='[{"fecha":"2026-12-28","hora":"10:00 AM","numero":"08","animal":"Ratón"}]'></textarea>
+              <textarea id="json-${t.id}" placeholder='[{"fecha":"2026-12-28","hora":"10:00 AM","numero":"0","animal":"Delfín"}]'></textarea>
               <div class="toolbar">
                 <label class="file-lbl" for="file-${t.id}">Subir .json</label>
                 <input type="file" id="file-${t.id}" accept=".json,application/json" />
@@ -550,7 +574,7 @@
                 </div>
                 <div>
                   <label for="mn-${t.id}">Número</label>
-                  <input type="text" id="mn-${t.id}" placeholder="0, 00 - 36" autocomplete="off" required />
+                  <input type="text" id="mn-${t.id}" placeholder="0 (Delfín) / 00 (Ballena)" autocomplete="off" required />
                 </div>
                 <div>
                   <label for="ma-${t.id}">Animal</label>
@@ -606,18 +630,19 @@
 
         document.querySelector(`[data-form="${t.id}"]`).addEventListener("submit", (e) => {
           e.preventDefault();
-          const numero = normNum($(`mn-${t.id}`).value);
+          const rawNum = normNum($(`mn-${t.id}`).value);
           const hrKey = $(`mh-${t.id}`).value;
           const typedAnimal = $(`ma-${t.id}`).value.trim();
-          const animal = (CATALOGO[numero] && !manualAnimalTouched[t.id])
-            ? CATALOGO[numero]
-            : (typedAnimal || CATALOGO[numero] || "");
+          const pair = sanitizeZeroPair(
+            rawNum,
+            (CATALOGO[rawNum] && !manualAnimalTouched[t.id]) ? CATALOGO[rawNum] : (typedAnimal || CATALOGO[rawNum] || "")
+          );
           const row = {
             loteria: t.id,
             fecha: $(`mf-${t.id}`).value.trim(),
             hora: formatDrawHour(hrKey) || "08:00 AM",
-            numero,
-            animal
+            numero: pair.numero,
+            animal: pair.animal
           };
           saveData(true);
           const filteredExisting = data.filter((r) => slotKey(r) !== slotKey(row));
@@ -625,6 +650,7 @@
           const res = dedupBySlot([...filteredExisting, row]);
           data = res.rows;
           lastRemovedDups = Math.max(0, before + 1 - data.length);
+          lastFixedZeroZero += res.fixedZero;
           saveData(false);
           $(`mn-${t.id}`).value = "";
           $(`ma-${t.id}`).value = "";
@@ -683,10 +709,11 @@
             const res = dedupBySlot([...data, ...inc]);
             data = res.rows;
             lastRemovedDups = Math.max(0, before + inc.length - data.length);
+            lastFixedZeroZero += res.fixedZero;
             saveData(false);
             overrides[id].lockedHour = false;
             $(`msg-${id}`).classList.remove("err");
-            $(`msg-${id}`).textContent = `Fusionados ${inc.length}. Total único: ${data.length} (dup. quitados: ${lastRemovedDups}).`;
+            $(`msg-${id}`).textContent = `Fusionados ${inc.length}. Total único: ${data.length} (dup. quitados: ${lastRemovedDups} · 0/00 corregidos: ${res.fixedZero}).`;
             renderAll();
           } catch (err) {
             $(`msg-${id}`).classList.add("err");
@@ -822,7 +849,8 @@
           const daysAgo = lastSeen.has(lbl) ? daysBetween(lastSeen.get(lbl), refDate) : 0;
           const isCaged = daysAgo > 5;
           let score = tr * 4.2 + dc * 1.8 + hm * 1.6 + wm * 0.9 + dm * 1.2 + ch * 3.0 + hmTotal * 0.06;
-          if (daysAgo <= 1) score *= 0.72;
+          if (daysAgo === 0) score *= 0.35;
+          else if (daysAgo === 1) score *= 0.72;
           if (isCaged) score *= (ch >= 2 || dc >= 3) ? 0.82 : 0.58;
           return { lbl, tr, dc, hm, wm, dm, ch, daysAgo, isCaged, score };
         }).sort((a, b) => b.score - a.score);
@@ -895,15 +923,18 @@
         const q = $(`hq-${t.id}`).value.trim().toLowerCase();
         const filtered = desc.filter((r) => !q || `${r.fecha} ${r.hora} ${r.numero} ${r.animal}`.toLowerCase().includes(q));
         $(`hcnt-${t.id}`).textContent = `${filtered.length} registros`;
-        $(`feed-${t.id}`).innerHTML = filtered.slice(0, 120).map((r) => `
-          <div class="row-card">
-            <div><div class="name">${r.animal}</div><div class="meta">${r.fecha} · ${formatDrawHour(r.hora) || "8:00 AM–7:00 PM"}</div></div>
-            <div class="row-right">
-              <div class="num">${r.numero}</div>
-              <button class="mini-del" type="button" data-del-key="${slotKey(r)}">Borrar</button>
+        $(`feed-${t.id}`).innerHTML = filtered.slice(0, 120).map((r) => {
+          const clean = sanitizeZeroPair(r.numero, r.animal);
+          return `
+            <div class="row-card">
+              <div><div class="name">${clean.animal}</div><div class="meta">${r.fecha} · ${formatDrawHour(r.hora) || "8:00 AM–7:00 PM"}</div></div>
+              <div class="row-right">
+                <div class="num">${clean.numero}</div>
+                <button class="mini-del" type="button" data-del-key="${slotKey(r)}">Borrar</button>
+              </div>
             </div>
-          </div>
-        `).join("") || `<div class="pick"><span>Sin historial</span></div>`;
+          `;
+        }).join("") || `<div class="pick"><span>Sin historial</span></div>`;
       }
 
       renderBridge(byLotto.granjita, byLotto.lotto);
@@ -994,19 +1025,21 @@
       const res = dedupBySlot(data);
       data = res.rows;
       lastRemovedDups = res.removed;
+      lastFixedZeroZero += res.fixedZero;
       saveData(false);
       renderAll();
-      $("bridge-msg").textContent = `Limpieza lista: ${res.removed} duplicados eliminados.`;
+      $("bridge-msg").textContent = `Limpieza lista: ${res.removed} duplicados quitados · ${res.fixedZero} registros 0/00 corregidos.`;
     });
 
     $("btn-restore-all").addEventListener("click", () => {
       try {
         const bak = JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]");
         if (!Array.isArray(bak) || !bak.length) return;
-        data = dedupBySlot(bak).rows;
+        const res = dedupBySlot(bak);
+        data = res.rows;
         saveData(false);
         renderAll();
-        $("bridge-msg").textContent = `Respaldo restaurado (${data.length} registros).`;
+        $("bridge-msg").textContent = `Respaldo restaurado (${data.length} registros · ${res.fixedZero} 0/00 corregidos).`;
       } catch {}
     });
 
@@ -1025,6 +1058,7 @@
       saveData(true);
       data = [];
       lastRemovedDups = 0;
+      lastFixedZeroZero = 0;
       localStorage.setItem(PRIMARY_KEY, "[]");
       renderAll();
       $("bridge-msg").textContent = "Historial vaciado.";
@@ -1032,6 +1066,9 @@
 
     buildWorkspaces();
     renderAll();
+    if (lastFixedZeroZero > 0) {
+      $("bridge-msg").textContent = `Auto-corrección al iniciar: ${lastFixedZeroZero} registros 0/00 separados.`;
+    }
   </script>
 </body>
 </html>
