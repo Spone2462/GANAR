@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Animalitos · v4.7-PRO Azul Oscuro</title>
+  <title>Radar Animalitos · v4.8-PRO Azul Oscuro</title>
   <style>
     :root {
       --bg: #04070d;
@@ -17,6 +17,7 @@
       --muted: #7dd3fc;
       --cage: #f59e0b;
       --danger: #f87171;
+      --ok: #34d399;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -108,6 +109,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .sub { color: var(--muted); font-size: 0.78rem; text-transform: none; letter-spacing: 0; }
 
@@ -160,7 +162,40 @@
     .msg { margin-top: 10px; font-size: 0.84rem; font-weight: 700; color: var(--accent-bright); min-height: 1.2em; }
     .msg.err { color: var(--danger); }
 
-    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 6px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 8px;
+      background: #050a14;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .pool-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      font-size: 0.76rem;
+      color: var(--text-strong);
+      cursor: pointer;
+      user-select: none;
+    }
+    .pool-chip input { width: auto; margin: 0; }
+    .pool-chip.selected {
+      border-color: var(--accent-bright);
+      background: rgba(2, 132, 199, 0.25);
+    }
+    .pool-chip.recent { border-left: 3px solid var(--danger); }
+    .pool-chip.caged { border-left: 3px solid var(--cage); }
+
+    .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
     .pick {
       background: var(--panel-2);
       border: 1px solid var(--line);
@@ -171,34 +206,24 @@
       flex-direction: column;
       gap: 4px;
     }
-    .pick.caged { border-left-color: var(--cage); opacity: 0.92; }
-    .pick strong { font-size: 1.02rem; color: var(--text-strong); }
-    .pick span { font-size: 0.9rem; color: var(--accent-bright); font-weight: 800; }
+    .pick.caged { border-left-color: var(--cage); opacity: 0.94; }
+    .pick.warn { border-left-color: var(--danger); }
+    .pick strong { font-size: 1.0rem; color: var(--text-strong); }
+    .pick span { font-size: 0.88rem; color: var(--accent-bright); font-weight: 800; }
     .pick small { font-size: 0.74rem; color: var(--text); }
-    .tag-cage {
+    .tag-cage, .tag-rescue, .tag-warn, .tag-ok {
       display: inline-block;
-      margin-top: 3px;
-      font-size: 0.7rem;
+      margin-top: 2px;
+      font-size: 0.69rem;
       font-weight: 800;
-      color: #fef3c7;
-      background: rgba(245, 158, 11, 0.22);
-      border: 1px solid rgba(245, 158, 11, 0.5);
       border-radius: 999px;
       padding: 2px 7px;
       width: fit-content;
     }
-    .tag-rescue {
-      display: inline-block;
-      margin-top: 3px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: #e0f2fe;
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      border-radius: 999px;
-      padding: 2px 7px;
-      width: fit-content;
-    }
+    .tag-cage { color: #fef3c7; background: rgba(245, 158, 11, 0.22); border: 1px solid rgba(245, 158, 11, 0.5); }
+    .tag-rescue { color: #e0f2fe; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); }
+    .tag-warn { color: #fecaca; background: rgba(248, 113, 113, 0.2); border: 1px solid rgba(248, 113, 113, 0.5); }
+    .tag-ok { color: #d1fae5; background: rgba(52, 211, 153, 0.18); border: 1px solid rgba(52, 211, 153, 0.45); }
     .bar { height: 5px; background: #050c18; border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .bar > i { display: block; height: 100%; background: var(--accent-bright); }
 
@@ -230,8 +255,8 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="kicker">v4.7-PRO · 0 Delfín ≠ 00 Ballena · 8:00 AM – 7:00 PM</div>
-        <h1>Radar Animalitos v4.7-PRO</h1>
+        <div class="kicker">v4.8-PRO · 0 Delfín ≠ 00 Ballena · 8:00 AM – 7:00 PM</div>
+        <h1>Radar Animalitos v4.8-PRO</h1>
       </div>
       <div class="stats">
         <div class="stat">Lotto: <span id="cnt-lotto">0</span></div>
@@ -245,7 +270,7 @@
       <button class="tab-btn active" data-lotto="lotto" type="button">Lotto Activo</button>
       <button class="tab-btn" data-lotto="granjita" type="button">La Granjita</button>
       <button class="tab-btn" data-lotto="ruleta" type="button">Ruleta Activa</button>
-      <button class="tab-btn" data-lotto="custom" type="button">Armador Base</button>
+      <button class="tab-btn" data-lotto="custom" type="button">Mi Pool (1–10)</button>
       <button class="tab-btn" data-lotto="bridge" type="button">Cruce & Respaldo</button>
     </nav>
 
@@ -253,7 +278,7 @@
 
     <section class="tab-panel" id="panel-custom">
       <div class="card">
-        <h2>Armador manual por animalito base <span class="sub">No altera las tripletas del sistema</span></h2>
+        <h2>Armador de tripletas con tu pool (1 a 10 animales) <span class="sub">No altera las tripletas del sistema</span></h2>
         <div class="grid-3">
           <div>
             <label for="c-lotto">Lotería</label>
@@ -264,15 +289,26 @@
             </select>
           </div>
           <div>
-            <label for="c-base">Tu animalito base</label>
-            <select id="c-base"></select>
+            <label for="c-filter">Buscar animal en catálogo</label>
+            <input type="search" id="c-filter" placeholder="Ej: 32, Ardilla, 00, Ballena..." />
           </div>
-          <div style="display:flex;align-items:flex-end;">
-            <button class="primary" id="btn-custom-sync" type="button" style="width:100%;">Copiar #1 del sistema</button>
+          <div style="display:flex;align-items:flex-end;gap:8px;">
+            <button class="primary" id="btn-pool-top5" type="button" style="flex:1;">Top 5 radar</button>
+            <button class="danger" id="btn-pool-clear" type="button">Limpiar</button>
           </div>
         </div>
+        <div class="msg" id="pool-count-msg"></div>
+        <div class="pool-grid" id="pool-picker"></div>
         <div class="msg" id="custom-sys-ref"></div>
-        <div class="msg" id="custom-prob"></div>
+      </div>
+
+      <div class="card">
+        <h2>Diagnóstico de tus elegidos vs. lo ya salido <span class="sub">Quién puede salir y quién viene frío/caliente</span></h2>
+        <div class="picks" id="pool-diagnosis"></div>
+      </div>
+
+      <div class="card">
+        <h2>Combinaciones armadas con tu pool <span class="sub">Ordenadas por afinidad y frescura</span></h2>
         <div class="picks" id="custom-triplets"></div>
       </div>
     </section>
@@ -314,7 +350,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.7-PRO";
+    const APP_VERSION = "v4.8-PRO";
     const PRIMARY_KEY = "radar_animalitos_v4_dark_orange";
     const BACKUP_KEY = "radar_animalitos_v4_backup";
     const LEGACY_KEYS = [
@@ -341,6 +377,7 @@
       "29": "Elefante", "30": "Caimán", "31": "Lapa", "32": "Ardilla", "33": "Pescado",
       "34": "Venado", "35": "Jirafa", "36": "Culebra"
     };
+    const ALL_LABELS = Object.entries(CATALOGO).map(([num, name]) => `${num} · ${name}`);
 
     const $ = (id) => document.getElementById(id);
     let activeTab = "lotto";
@@ -353,8 +390,8 @@
       ruleta: { prev: "", hour: "", date: "", span: 3, lockedHour: false }
     };
     const manualAnimalTouched = { lotto: false, granjita: false, ruleta: false };
+    const selectedPool = { lotto: [], granjita: [], ruleta: [] };
     let bridgeOverride = "";
-    let customBaseOverride = "";
     const latestModels = {};
 
     function normLotto(raw) {
@@ -568,7 +605,7 @@
 
           <div class="grid-2">
             <div class="card">
-              <h2>Tripleta del sistema · ${t.title} <span class="sub">No cambia con tu selector</span></h2>
+              <h2>Tripleta del sistema · ${t.title} <span class="sub">No cambia con tu pool</span></h2>
               <div class="msg" id="t3ctx-${t.id}"></div>
               <div class="picks" id="t3-${t.id}"></div>
             </div>
@@ -653,9 +690,7 @@
         $(`mn-${t.id}`).addEventListener("input", () => {
           const n = normNum($(`mn-${t.id}`).value);
           manualAnimalTouched[t.id] = false;
-          if (CATALOGO[n]) {
-            $(`ma-${t.id}`).value = CATALOGO[n];
-          }
+          if (CATALOGO[n]) $(`ma-${t.id}`).value = CATALOGO[n];
         });
 
         $(`ma-${t.id}`).addEventListener("input", () => {
@@ -775,9 +810,7 @@
         const desc = [...pool].reverse();
         const lastRow = pool[pool.length - 1];
         const refDate = lastRow?.fecha || overrides[t.id].date || $(`date-${t.id}`).value || new Date().toISOString().slice(0, 10);
-        if (lastRow?.fecha && !overrides[t.id].date) {
-          $(`date-${t.id}`).value = lastRow.fecha;
-        }
+        if (lastRow?.fecha && !overrides[t.id].date) $(`date-${t.id}`).value = lastRow.fecha;
         const span = overrides[t.id].span || Number($(`span-${t.id}`).value) || 3;
         const labels = Array.from(new Set(pool.map((r) => canonLbl(r)))).sort();
 
@@ -789,9 +822,7 @@
         $(`prev-${t.id}`).value = labels.includes(chosenPrev) ? chosenPrev : defPrev;
 
         const hn = hourToNum(lastRow?.hora);
-        const autoNextHr = hn !== null && DRAW_HOURS.includes(hn)
-          ? nextDrawHourKey(String(hn))
-          : "09";
+        const autoNextHr = hn !== null && DRAW_HOURS.includes(hn) ? nextDrawHourKey(String(hn)) : "09";
         const chosenHr = (overrides[t.id].lockedHour && DRAW_HOURS.includes(Number(overrides[t.id].hour)))
           ? overrides[t.id].hour
           : autoNextHr;
@@ -810,6 +841,7 @@
         const hrMap = new Map();
         const winMap = new Map();
         const dayMap = new Map();
+        const pairPull = new Map();
         let hits = 0;
 
         for (let i = 0; i < pool.length; i++) {
@@ -825,15 +857,20 @@
             if (diff >= 0 && diff < span) winMap.set(lbl, (winMap.get(lbl) || 0) + 1);
           }
           if (targetDay && r.fecha.slice(8, 10) === targetDay) dayMap.set(lbl, (dayMap.get(lbl) || 0) + 1);
-          if (i < pool.length - 1 && lbl === targetPrev) {
-            hits++;
+          if (i < pool.length - 1) {
             const nxt = canonLbl(pool[i + 1]);
-            trans.set(nxt, (trans.get(nxt) || 0) + 1);
+            const keyPair = lbl < nxt ? `${lbl}__${nxt}` : `${nxt}__${lbl}`;
+            pairPull.set(keyPair, (pairPull.get(keyPair) || 0) + 1);
+            if (lbl === targetPrev) {
+              hits++;
+              trans.set(nxt, (trans.get(nxt) || 0) + 1);
+            }
           }
         }
 
         const last3 = pool.slice(-3);
         const last3Set = new Set(last3.map((r) => canonLbl(r)));
+        const todaySet = new Set(pool.filter((r) => r.fecha === refDate).map((r) => canonLbl(r)));
         const chainMap = new Map();
         for (let i = 0; i < pool.length - 1; i++) {
           const cur = canonLbl(pool[i]);
@@ -868,6 +905,7 @@
           .sort((a, b) => b.days - a.days);
 
         const scored = Array.from(new Set([
+          ...ALL_LABELS,
           ...hot.keys(),
           ...trans.keys(),
           ...winMap.keys(),
@@ -880,13 +918,15 @@
           const dm = dayMap.get(lbl) || 0;
           const ch = chainMap.get(lbl) || 0;
           const hmTotal = hot.get(lbl) || 0;
-          const daysAgo = lastSeen.has(lbl) ? daysBetween(lastSeen.get(lbl), refDate) : 0;
-          const isCaged = daysAgo > 5;
+          const inLast3 = last3Set.has(lbl);
+          const inToday = todaySet.has(lbl);
+          const daysAgo = lastSeen.has(lbl) ? daysBetween(lastSeen.get(lbl), refDate) : 99;
+          const isCaged = lastSeen.has(lbl) && daysAgo > 5;
           let score = tr * 4.2 + dc * 1.8 + hm * 1.6 + wm * 0.9 + dm * 1.2 + ch * 3.0 + hmTotal * 0.06;
           if (daysAgo === 0) score *= 0.35;
           else if (daysAgo === 1) score *= 0.72;
           if (isCaged) score *= (ch >= 2 || dc >= 3) ? 0.82 : 0.58;
-          return { lbl, tr, dc, hm, wm, dm, ch, daysAgo, isCaged, score };
+          return { lbl, tr, dc, hm, wm, dm, ch, daysAgo, isCaged, inLast3, inToday, score };
         }).sort((a, b) => b.score - a.score);
 
         const topScore = scored[0]?.score || 1;
@@ -911,10 +951,9 @@
 
         latestModels[t.id] = {
           title: t.title,
-          labels,
           scored,
           rankedProb,
-          last3Set,
+          pairPull,
           systemTriplets: triplets
         };
 
@@ -922,9 +961,7 @@
         const calledBackup = scored
           .slice(10, 14)
           .find((x) => (x.ch >= 2 || x.dc >= 3) && !last3Set.has(x.lbl) && !cands.some((c) => c.lbl === x.lbl));
-        if (calledBackup && cands.length === 10) {
-          cands[9] = { ...calledBackup, rescuedByCall: true };
-        }
+        if (calledBackup && cands.length === 10) cands[9] = { ...calledBackup, rescuedByCall: true };
 
         const modeTxt = overrides[t.id].lockedHour ? "manual" : "auto (+1h)";
         $(`ctx-${t.id}`).textContent = targetPrev
@@ -939,7 +976,7 @@
                 <span>Pts ${c.score.toFixed(1)}</span>
                 <small>Tras: ${c.tr} · Día: ${c.dc} · Hora: ${c.hm}</small>
                 ${c.rescuedByCall ? `<div class="tag-rescue">Rescate por llamada</div>` : ""}
-                ${c.isCaged ? `<div class="tag-cage">En jaula (${c.daysAgo}d)</div>` : `<small>Ausente: ${c.daysAgo}d</small>`}
+                ${c.isCaged ? `<div class="tag-cage">En jaula (${c.daysAgo}d)</div>` : `<small>Ausente: ${c.daysAgo === 99 ? "—" : `${c.daysAgo}d`}</small>`}
                 <div class="bar"><i style="width:${Math.round((c.score / maxS) * 100)}%"></i></div>
               </div>
             `).join("")
@@ -973,7 +1010,7 @@
                 <strong>#${idx + 1} · ${p.lbl}</strong>
                 <span>~${p.pct}% posib. · ${p.score.toFixed(1)} pts</span>
                 <small>Tras: ${p.tr} · Día: ${p.dc} · Hora: ${p.hm}</small>
-                <small>${p.isCaged ? `En jaula (${p.daysAgo}d)` : `Ausente: ${p.daysAgo}d`}</small>
+                <small>${p.isCaged ? `En jaula (${p.daysAgo}d)` : `Ausente: ${p.daysAgo === 99 ? "—" : `${p.daysAgo}d`}`}</small>
               </div>
             `).join("")
           : `<div class="pick"><span>Sin datos</span></div>`;
@@ -999,67 +1036,135 @@
         }).join("") || `<div class="pick"><span>Sin historial</span></div>`;
       }
 
-      renderCustomTab();
+      renderCustomPoolTab();
       renderBridge(byLotto.granjita, byLotto.lotto);
     }
 
-    function renderCustomTab() {
+    function pairScore(a, b, pairPull) {
+      const k = a.lbl < b.lbl ? `${a.lbl}__${b.lbl}` : `${b.lbl}__${a.lbl}`;
+      const co = pairPull.get(k) || 0;
+      return co * 3.5 + (a.score + b.score) * 0.25;
+    }
+
+    function renderCustomPoolTab() {
       const lot = $("c-lotto").value || "lotto";
-      const model = latestModels[lot] || { title: "Lotto Activo", labels: [], scored: [], rankedProb: [], last3Set: new Set(), systemTriplets: [] };
-      const labels = model.labels || [];
-      const defBase = model.scored[0]?.lbl || "";
-      const chosen = customBaseOverride || $("c-base").value || defBase;
-      $("c-base").innerHTML = labels.length
-        ? labels.map((l) => `<option value="${l}">${l}</option>`).join("")
-        : `<option value="">Sin datos</option>`;
-      $("c-base").value = labels.includes(chosen) ? chosen : defBase;
-      customBaseOverride = "";
+      const model = latestModels[lot] || { title: "Lotto Activo", rankedProb: [], pairPull: new Map(), systemTriplets: [] };
+      const q = ($("c-filter").value || "").trim().toLowerCase();
+      const chosenSet = new Set(selectedPool[lot]);
 
       const sysSummary = (model.systemTriplets || [])
         .map((trItem) => `${trItem.title}: ${trItem.grp.map((x) => x.lbl).join(" / ")}`)
         .join(" · ");
       $("custom-sys-ref").textContent = sysSummary
-        ? `Referencia del sistema (${model.title}, no cambia): ${sysSummary}`
+        ? `Referencia del sistema (${model.title}, intacta): ${sysSummary}`
         : `Referencia del sistema (${model.title}): sin datos.`;
 
-      const baseLbl = $("c-base").value;
-      if (!baseLbl || !model.scored.length) {
-        $("custom-prob").textContent = "Carga sorteos para calcular la afinidad de tu base.";
-        $("custom-triplets").innerHTML = `<div class="pick"><span>Sin datos</span></div>`;
+      const probMap = new Map(model.rankedProb.map((x) => [x.lbl, x]));
+      const filteredLabels = ALL_LABELS.filter((lbl) => !q || lbl.toLowerCase().includes(q));
+
+      $("pool-picker").innerHTML = filteredLabels.map((lbl) => {
+        const info = probMap.get(lbl);
+        const isSel = chosenSet.has(lbl);
+        const isRec = info?.inLast3;
+        const isCage = info?.isCaged;
+        return `
+          <label class="pool-chip ${isSel ? "selected" : ""} ${isRec ? "recent" : ""} ${isCage ? "caged" : ""}">
+            <input type="checkbox" data-pool-lbl="${lbl}" ${isSel ? "checked" : ""} />
+            <span>${lbl}</span>
+          </label>
+        `;
+      }).join("");
+
+      $("pool-count-msg").classList.remove("err");
+      $("pool-count-msg").textContent = `Seleccionados en ${model.title}: ${selectedPool[lot].length}/10.`;
+
+      if (!selectedPool[lot].length) {
+        $("pool-diagnosis").innerHTML = `<div class="pick"><span>Elige de 1 a 10 animales arriba o pulsa "Top 5 radar".</span></div>`;
+        $("custom-triplets").innerHTML = `<div class="pick"><span>Sin combinaciones aún.</span></div>`;
         return;
       }
 
-      const baseEntry = model.rankedProb.find((x) => x.lbl === baseLbl) || {
-        lbl: baseLbl, score: 0, pct: 3, tr: 0, dc: 0, hm: 0, ch: 0, daysAgo: 0, isCaged: false
-      };
+      const poolEntries = selectedPool[lot].map((lbl) => probMap.get(lbl) || {
+        lbl, score: 0, pct: 3, tr: 0, dc: 0, hm: 0, daysAgo: 99, isCaged: false, inLast3: false, inToday: false
+      });
 
-      $("custom-prob").textContent = `${model.title} · Tu base ${baseLbl}: ~${baseEntry.pct}% posib. (Tras ${baseEntry.tr} · Día ${baseEntry.dc} · Hora ${baseEntry.hm} · ${baseEntry.isCaged ? `Jaula ${baseEntry.daysAgo}d` : `Ausente ${baseEntry.daysAgo}d`})`;
+      $("pool-diagnosis").innerHTML = poolEntries.map((p) => {
+        const statusTag = p.inLast3
+          ? `<div class="tag-warn">Salió en últimos 3 (freno)</div>`
+          : (p.inToday ? `<div class="tag-cage">Ya salió hoy</div>` : `<div class="tag-ok">Fresco para jugar</div>`);
+        return `
+          <div class="pick ${p.inLast3 ? "warn" : (p.isCaged ? "caged" : "")}">
+            <strong>${p.lbl}</strong>
+            <span>~${p.pct}% posib. · ${p.score.toFixed(1)} pts</span>
+            <small>Tras: ${p.tr} · Día: ${p.dc} · Hora: ${p.hm}</small>
+            ${statusTag}
+          </div>
+        `;
+      }).join("");
 
-      const partners = model.scored.filter((x) => x.lbl !== baseLbl && !model.last3Set.has(x.lbl));
-      const pPool = partners.length >= 4 ? partners : model.scored.filter((x) => x.lbl !== baseLbl);
-
-      const combos = [
-        pPool.length >= 2 ? { title: "Tripleta Base A", tag: "2 mejores compañeros", grp: [baseEntry, pPool[0], pPool[1]] } : null,
-        pPool.length >= 3 ? { title: "Tripleta Base B", tag: "Rota el 3º", grp: [baseEntry, pPool[0], pPool[2]] } : null,
-        pPool.length >= 4 ? { title: "Tripleta Base C", tag: "Rota el 2º/3º", grp: [baseEntry, pPool[1], pPool[3]] } : null
-      ].filter(Boolean);
+      const combos = [];
+      if (poolEntries.length >= 3) {
+        const triples = [];
+        for (let i = 0; i < poolEntries.length; i++) {
+          for (let j = i + 1; j < poolEntries.length; j++) {
+            for (let k = j + 1; k < poolEntries.length; k++) {
+              const grp = [poolEntries[i], poolEntries[j], poolEntries[k]];
+              const recentPenalty = grp.filter((x) => x.inLast3).length * 45;
+              const todayPenalty = grp.filter((x) => x.inToday).length * 12;
+              const affinity =
+                pairScore(grp[0], grp[1], model.pairPull) +
+                pairScore(grp[0], grp[2], model.pairPull) +
+                pairScore(grp[1], grp[2], model.pairPull);
+              const avgPts = grp.reduce((s, x) => s + x.score, 0) / 3;
+              const totalRank = avgPts + affinity - recentPenalty - todayPenalty;
+              const bestPair = [
+                { a: grp[0], b: grp[1], s: pairScore(grp[0], grp[1], model.pairPull) },
+                { a: grp[0], b: grp[2], s: pairScore(grp[0], grp[2], model.pairPull) },
+                { a: grp[1], b: grp[2], s: pairScore(grp[1], grp[2], model.pairPull) }
+              ].sort((x, y) => y.s - x.s)[0];
+              triples.push({ grp, avgPts, totalRank, recentCount: grp.filter((x) => x.inLast3).length, bestPair });
+            }
+          }
+        }
+        triples.sort((a, b) => b.totalRank - a.totalRank);
+        triples.slice(0, 8).forEach((tItem, idx) => {
+          combos.push({
+            title: `Opción ${idx + 1} · ${tItem.grp.map((x) => x.lbl.split(" · ")[0]).join(" - ")}`,
+            names: tItem.grp.map((x) => x.lbl.split(" · ")[1]).join(" / "),
+            meta: `Prom. ${tItem.avgPts.toFixed(1)} pts · Mejor pareja: ${tItem.bestPair.a.lbl.split(" · ")[0]}+${tItem.bestPair.b.lbl.split(" · ")[0]}`,
+            warn: tItem.recentCount > 0,
+            tag: tItem.recentCount > 0 ? `Incluye ${tItem.recentCount} recién salido` : "Sin recién salidos"
+          });
+        });
+      } else {
+        const fillers = model.rankedProb
+          .filter((x) => !selectedPool[lot].includes(x.lbl) && !x.inLast3)
+          .slice(0, 4);
+        const base = poolEntries[0];
+        const second = poolEntries[1];
+        for (let i = 0; i < Math.min(3, fillers.length); i++) {
+          const grp = second ? [base, second, fillers[i]] : [base, fillers[i], fillers[(i + 1) % fillers.length]];
+          const avgPts = grp.reduce((s, x) => s + x.score, 0) / 3;
+          combos.push({
+            title: `Relleno ${i + 1} · ${grp.map((x) => x.lbl.split(" · ")[0]).join(" - ")}`,
+            names: grp.map((x) => x.lbl.split(" · ")[1]).join(" / "),
+            meta: `Prom. ${avgPts.toFixed(1)} pts · Completa con radar`,
+            warn: base.inLast3,
+            tag: "Relleno del radar"
+          });
+        }
+      }
 
       $("custom-triplets").innerHTML = combos.length
-        ? combos.map((item) => {
-            const nums = item.grp.map((x) => x.lbl.split(" · ")[0]).join(" - ");
-            const names = item.grp.map((x) => x.lbl.split(" · ")[1]).join(" / ");
-            const anyCaged = item.grp.some((x) => x.isCaged);
-            const avgPts = (item.grp.reduce((s, x) => s + x.score, 0) / 3).toFixed(1);
-            return `
-              <div class="pick ${anyCaged ? "caged" : ""}">
-                <strong>${item.title} · ${nums}</strong>
-                <span>${names}</span>
-                <small>${item.tag} · Prom. ${avgPts} pts</small>
-                ${anyCaged ? `<div class="tag-cage">Incluye animal en jaula</div>` : `<small>Sin jaula (&gt;5d)</small>`}
-              </div>
-            `;
-          }).join("")
-        : `<div class="pick"><span>Sin suficientes compañeros</span></div>`;
+        ? combos.map((c) => `
+            <div class="pick ${c.warn ? "warn" : ""}">
+              <strong>${c.title}</strong>
+              <span>${c.names}</span>
+              <small>${c.meta}</small>
+              <div class="${c.warn ? "tag-warn" : "tag-ok"}">${c.tag}</div>
+            </div>
+          `).join("")
+        : `<div class="pick"><span>No se pudieron armar combinaciones.</span></div>`;
     }
 
     function renderBridge(granjita, lotto) {
@@ -1133,13 +1238,42 @@
       });
     });
 
-    $("c-lotto").addEventListener("change", () => renderCustomTab());
-    $("c-base").addEventListener("change", () => renderCustomTab());
-    $("btn-custom-sync").addEventListener("click", () => {
+    $("c-lotto").addEventListener("change", () => renderCustomPoolTab());
+    $("c-filter").addEventListener("input", () => renderCustomPoolTab());
+    $("pool-picker").addEventListener("change", (e) => {
+      const cb = e.target.closest("[data-pool-lbl]");
+      if (!cb) return;
       const lot = $("c-lotto").value || "lotto";
-      const top = latestModels[lot]?.scored?.[0]?.lbl;
-      if (top) customBaseOverride = top;
-      renderCustomTab();
+      const lbl = cb.dataset.poolLbl;
+      const arr = selectedPool[lot];
+      if (cb.checked) {
+        if (arr.length >= 10) {
+          cb.checked = false;
+          $("pool-count-msg").classList.add("err");
+          $("pool-count-msg").textContent = "Máximo 10 animales en tu pool.";
+          return;
+        }
+        if (!arr.includes(lbl)) arr.push(lbl);
+      } else {
+        selectedPool[lot] = arr.filter((x) => x !== lbl);
+      }
+      renderCustomPoolTab();
+    });
+
+    $("btn-pool-top5").addEventListener("click", () => {
+      const lot = $("c-lotto").value || "lotto";
+      const top5 = (latestModels[lot]?.rankedProb || [])
+        .filter((x) => !x.inLast3)
+        .slice(0, 5)
+        .map((x) => x.lbl);
+      selectedPool[lot] = top5;
+      renderCustomPoolTab();
+    });
+
+    $("btn-pool-clear").addEventListener("click", () => {
+      const lot = $("c-lotto").value || "lotto";
+      selectedPool[lot] = [];
+      renderCustomPoolTab();
     });
 
     $("b-granjita").addEventListener("change", () => renderAll());
